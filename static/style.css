@@ -1,28 +1,28 @@
-/* Varsayılan Tema: Aydınlık (Sıcak parşömen, erguvan ve yeşim tonları) */
+/* Varsayılan Tema: Aydınlık (Estetik lacivert, buz beyazı ve altın vurgu) */
 :root,
 [data-theme="aydinlik"] {
-    --bg: #faf6f0;
+    --bg: #f4f7fb;
     --surface: #ffffff;
-    --surface-alt: #f3ebe1;
-    --header-bg: #2a1829;
-    --header-border: #b8336a;
-    --nav-text: #f3e8ee;
-    --text: #241924;
-    --text-muted: #5d4d5c;
-    --primary: #9e2a5b;
-    --primary-hover: #7f1f48;
-    --accent: #1f6f5b;
-    --border: #e2d5c8;
+    --surface-alt: #e8eef7;
+    --header-bg: #0f172a;
+    --header-border: #2563eb;
+    --nav-text: #dbe4f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --primary: #1e3a8a;
+    --primary-hover: #172554;
+    --accent: #0284c7;
+    --border: #cbd5e1;
     --input-bg: #ffffff;
-    --imdb-summary-bg: #fdf8f0;
-    --imdb-summary-border: #c89b3c;
+    --imdb-summary-bg: #f8fafc;
+    --imdb-summary-border: #d97706;
     --badge-imdb-bg: #fef3c7;
     --badge-imdb-text: #92400e;
     --badge-imdb-border: #f3d078;
-    --badge-personal-bg: #e6f4f0;
-    --badge-personal-text: #145343;
-    --badge-personal-border: #a7d7c9;
-    --focus: #c89b3c;
+    --badge-personal-bg: #dbeafe;
+    --badge-personal-text: #1e3a8a;
+    --badge-personal-border: #93c5fd;
+    --focus: #f59e0b;
     --success-bg: #ecfdf5;
     --success-text: #065f46;
     --success-border: #a7f3d0;
@@ -30,7 +30,7 @@
     --error-text: #991b1b;
     --error-border: #fecaca;
     --radius: 12px;
-    --shadow: 0 4px 18px rgba(42, 24, 41, 0.08);
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
 }
 
 /* İkinci Tema: Karanlık (Gözü dinlendiren gece siyahı, mor ve kızıl tonları) */

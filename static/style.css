@@ -384,6 +384,15 @@ textarea:focus-visible {
     min-width: 0;
 }
 
+.card-poster {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: block;
+}
+
 .card-title {
     margin: 0;
     font-size: 1.2rem;

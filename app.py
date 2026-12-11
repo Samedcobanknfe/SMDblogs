@@ -73,7 +73,7 @@ def api_icerikleri_listele():
     conn = get_db_connection()
     try:
         rows = conn.execute(
-            "SELECT id, baslik, aciklama, bilgi, olusturma FROM icerik ORDER BY id DESC"
+            "SELECT id, baslik, aciklama, bilgi, kapak, olusturma FROM icerik ORDER BY id DESC"
         ).fetchall()
         sonuc = [dict(row) for row in rows]
         return jsonify(sonuc), 200
@@ -91,6 +91,7 @@ def api_icerik_ekle():
     baslik = (veri.get("baslik") or "").strip()
     aciklama = (veri.get("aciklama") or "").strip()
     bilgi = (veri.get("bilgi") or "").strip()
+    kapak = (veri.get("kapak") or "").strip()
 
     if not baslik:
         return jsonify({"hata": "Başlık alanı boş bırakılamaz."}), 400
@@ -101,12 +102,12 @@ def api_icerik_ekle():
     conn = get_db_connection()
     try:
         cur = conn.execute(
-            "INSERT INTO icerik (baslik, aciklama, bilgi) VALUES (?, ?, ?)",
-            (baslik, aciklama, bilgi),
+            "INSERT INTO icerik (baslik, aciklama, bilgi, kapak) VALUES (?, ?, ?, ?)",
+            (baslik, aciklama, bilgi, kapak),
         )
         conn.commit()
         yeni_kayit = conn.execute(
-            "SELECT id, baslik, aciklama, bilgi, olusturma FROM icerik WHERE id = ?",
+            "SELECT id, baslik, aciklama, bilgi, kapak, olusturma FROM icerik WHERE id = ?",
             (cur.lastrowid,),
         ).fetchone()
         return jsonify(dict(yeni_kayit)), 201

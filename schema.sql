@@ -3,5 +3,6 @@ CREATE TABLE IF NOT EXISTS icerik (
     baslik TEXT NOT NULL,
     aciklama TEXT NOT NULL,
     bilgi TEXT,
+    kapak TEXT,
     olusturma TEXT DEFAULT CURRENT_TIMESTAMP
 );

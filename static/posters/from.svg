@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f1215"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="300" fill="url(#bg)"/>
+  <circle cx="520" cy="55" r="105" fill="#ffffff" fill-opacity="0.06"/>
+  <circle cx="90" cy="260" r="85" fill="#ffffff" fill-opacity="0.04"/>
+  <rect x="24" y="22" width="552" height="256" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+  <text x="44" y="68" fill="#cbd5e1" font-family="system-ui,Segoe UI,sans-serif" font-size="16" font-weight="700" letter-spacing="1.5">DİZİ · 3 SEZON</text>
+  <text x="44" y="160" fill="#ffffff" font-family="system-ui,Segoe UI,sans-serif" font-size="38" font-weight="800">From</text>
+  <rect x="44" y="206" width="128" height="34" rx="17" fill="#f59e0b"/>
+  <text x="108" y="229" text-anchor="middle" fill="#111827" font-family="system-ui,Segoe UI,sans-serif" font-size="15" font-weight="800">IMDb 7.8</text>
+</svg>

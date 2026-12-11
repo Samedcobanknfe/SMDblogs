@@ -80,6 +80,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 const kart = document.createElement("article");
                 kart.className = "card";
 
+                const kapakImg = document.createElement("img");
+                kapakImg.className = "card-poster";
+                kapakImg.src = icerik.kapak || "/static/posters/default.svg";
+                kapakImg.alt = `${icerik.baslik} kapak görseli`;
+                kapakImg.loading = "lazy";
+                kapakImg.onerror = () => {
+                    kapakImg.src = "/static/posters/default.svg";
+                };
+                kart.appendChild(kapakImg);
+
                 const baslikEl = document.createElement("h2");
                 baslikEl.className = "card-title";
                 baslikEl.textContent = icerik.baslik;
@@ -255,14 +265,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const baslikInput = document.getElementById("baslik");
             const bilgiInput = document.getElementById("bilgi");
+            const sureSezonInput = document.getElementById("sure-sezon");
             const imdbInput = document.getElementById("imdb-puani");
             const kisiselInput = document.getElementById("kisisel-puan");
+            const kapakInput = document.getElementById("kapak");
             const imdbOzetInput = document.getElementById("imdb-ozet");
             const aciklamaInput = document.getElementById("aciklama");
 
             const bilgiParcalari = [];
             if (bilgiInput && bilgiInput.value.trim()) {
                 bilgiParcalari.push(bilgiInput.value.trim());
+            }
+            if (sureSezonInput && sureSezonInput.value.trim()) {
+                bilgiParcalari.push(sureSezonInput.value.trim());
             }
             if (imdbInput && imdbInput.value.trim()) {
                 bilgiParcalari.push(`IMDb: ${imdbInput.value.trim()}`);
@@ -281,6 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const gonderilecekVeri = {
                 baslik: baslikInput.value.trim(),
                 bilgi: bilgiParcalari.join(" · "),
+                kapak: kapakInput ? kapakInput.value.trim() : "",
                 aciklama: birlesikAciklama,
             };
 

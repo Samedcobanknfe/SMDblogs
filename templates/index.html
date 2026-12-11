@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa | Kare &amp; Sahne{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Kare &amp; Sahne</h1>
+    <p class="subtitle">Film ve Dizi Yorumları Blogu</p>
+    <p class="target-audience">
+        <strong>Hedef Kitle:</strong> Ne izleyeceğine karar vermekte zorlanan, spoiler'sız ve samimi film/dizi değerlendirmeleri arayan sinema ve dizi meraklıları.
+    </p>
+    <p class="intro-text">
+        Bu kişisel arşivde izlediğim film ve diziler hakkında kısa, öz ve spoiler içermeyen notlar paylaşıyorum. İster arşivdeki yapımları başlığa göre arayın, ister yeni bir değerlendirme ekleyin.
+    </p>
+
+    <div class="stats-box">
+        <span class="stats-number">{{ toplam_icerik }}</span>
+        <span class="stats-label">Veritabanında kayıtlı film / dizi yorumu</span>
+    </div>
+
+    <div class="hero-actions">
+        <a href="{{ url_for('icerikler') }}" class="btn btn-primary">İçerikleri İncele</a>
+        <a href="{{ url_for('ekle') }}" class="btn btn-secondary">Yeni Yorum Ekle</a>
+    </div>
+</section>
+{% endblock %}

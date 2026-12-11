@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Yeni Yorum Ekle | Kare &amp; Sahne{% endblock %}
+
+{% block content %}
+<section class="page-section form-section">
+    <h1>Yeni Yorum Ekle</h1>
+    <p class="section-desc">
+        İzlediğiniz bir film veya dizi hakkındaki düşüncelerinizi veritabanına kaydedin.
+    </p>
+
+    <div id="form-mesaj" class="form-message" role="status" aria-live="polite" hidden></div>
+
+    <form id="ekle-form" class="entry-form" novalidate>
+        <div class="form-group">
+            <label for="baslik">Film veya Dizi Adı <span aria-hidden="true">*</span></label>
+            <input
+                type="text"
+                id="baslik"
+                name="baslik"
+                placeholder="Örn: Inception"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="bilgi">Tür · Format · Puan</label>
+            <input
+                type="text"
+                id="bilgi"
+                name="bilgi"
+                placeholder="Örn: Bilim Kurgu · Film · 9/10"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="aciklama">Kısa Yorum / İnceleme <span aria-hidden="true">*</span></label>
+            <textarea
+                id="aciklama"
+                name="aciklama"
+                rows="4"
+                placeholder="Spoiler vermeden yapım hakkındaki düşüncelerinizi yazın..."
+                required
+            ></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Yorumu Kaydet</button>
+            <a href="{{ url_for('icerikler') }}" class="btn btn-secondary">İçeriklere Dön</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}İçerikler | Kare &amp; Sahne{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <h1>Film ve Dizi Yorumları</h1>
+    <p class="section-desc">
+        Başlığa göre anlık arama yapabilir veya yeni bir yorum ekleyebilirsiniz.
+    </p>
+
+    <div class="search-bar">
+        <div class="search-field">
+            <label for="arama-kutusu">Başlığa göre ara</label>
+            <input
+                type="search"
+                id="arama-kutusu"
+                name="arama"
+                placeholder="Örn: Interstellar, Dark..."
+                autocomplete="off"
+            >
+        </div>
+        <button type="button" id="temizle-btn" class="btn btn-secondary">Temizle</button>
+    </div>
+
+    <p id="sonuc-sayaci" class="result-counter" aria-live="polite">
+        Yükleniyor...
+    </p>
+
+    <div id="bos-sonuc" class="empty-state" hidden>
+        Aramanızla eşleşen bir film veya dizi bulunamadı.
+    </div>
+
+    <div id="kart-listesi" class="card-grid"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kare &amp; Sahne{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="brand">Kare &amp; Sahne</a>
+            <nav class="main-nav" aria-label="Ana Menü">
+                <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active" aria-current="page"{% endif %}>Ana Sayfa</a>
+                <a href="{{ url_for('icerikler') }}" {% if request.endpoint == 'icerikler' %}class="active" aria-current="page"{% endif %}>İçerikler</a>
+                <a href="{{ url_for('ekle') }}" {% if request.endpoint == 'ekle' %}class="active" aria-current="page"{% endif %}>Ekle</a>
+                <a href="{{ url_for('hakkinda') }}" {% if request.endpoint == 'hakkinda' %}class="active" aria-current="page"{% endif %}>Hakkında</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Kare &amp; Sahne — Kişisel Film ve Dizi Yorumları Blogu</p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

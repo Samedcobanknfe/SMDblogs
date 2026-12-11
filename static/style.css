@@ -304,6 +304,12 @@ textarea:focus-visible {
     overflow-wrap: anywhere;
 }
 
+.card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
 .card-badge {
     display: inline-block;
     align-self: flex-start;
@@ -312,10 +318,22 @@ textarea:focus-visible {
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 4px 10px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     max-width: 100%;
     overflow-wrap: anywhere;
+}
+
+.card-badge-imdb {
+    background-color: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+.card-badge-personal {
+    background-color: #dbeafe;
+    color: #1e40af;
+    border-color: #bfdbfe;
 }
 
 .card-desc {
@@ -339,6 +357,12 @@ textarea:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 16px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
 }
 
 .form-group {
@@ -449,7 +473,8 @@ textarea:focus-visible {
         align-items: stretch;
     }
 
-    .card-grid {
+    .card-grid,
+    .form-row {
         grid-template-columns: 1fr;
     }
 

@@ -22,10 +22,36 @@ document.addEventListener("DOMContentLoaded", () => {
                 kart.appendChild(baslikEl);
 
                 if (icerik.bilgi) {
-                    const bilgiEl = document.createElement("span");
-                    bilgiEl.className = "card-badge";
-                    bilgiEl.textContent = icerik.bilgi;
-                    kart.appendChild(bilgiEl);
+                    const rozetGrubu = document.createElement("div");
+                    rozetGrubu.className = "card-badges";
+
+                    const parcalar = icerik.bilgi.split(" · ").map((p) => p.trim()).filter(Boolean);
+                    const metaParcalar = [];
+
+                    parcalar.forEach((parca) => {
+                        if (parca.startsWith("IMDb:")) {
+                            const imdbEl = document.createElement("span");
+                            imdbEl.className = "card-badge card-badge-imdb";
+                            imdbEl.textContent = parca;
+                            rozetGrubu.appendChild(imdbEl);
+                        } else if (parca.startsWith("Benim Puanım:")) {
+                            const kisiselEl = document.createElement("span");
+                            kisiselEl.className = "card-badge card-badge-personal";
+                            kisiselEl.textContent = parca;
+                            rozetGrubu.appendChild(kisiselEl);
+                        } else {
+                            metaParcalar.push(parca);
+                        }
+                    });
+
+                    if (metaParcalar.length > 0) {
+                        const bilgiEl = document.createElement("span");
+                        bilgiEl.className = "card-badge";
+                        bilgiEl.textContent = metaParcalar.join(" · ");
+                        rozetGrubu.prepend(bilgiEl);
+                    }
+
+                    kart.appendChild(rozetGrubu);
                 }
 
                 const aciklamaEl = document.createElement("p");
@@ -98,11 +124,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const baslikInput = document.getElementById("baslik");
             const bilgiInput = document.getElementById("bilgi");
+            const imdbInput = document.getElementById("imdb-puani");
+            const kisiselInput = document.getElementById("kisisel-puan");
             const aciklamaInput = document.getElementById("aciklama");
+
+            const bilgiParcalari = [];
+            if (bilgiInput && bilgiInput.value.trim()) {
+                bilgiParcalari.push(bilgiInput.value.trim());
+            }
+            if (imdbInput && imdbInput.value.trim()) {
+                bilgiParcalari.push(`IMDb: ${imdbInput.value.trim()}`);
+            }
+            if (kisiselInput && kisiselInput.value.trim()) {
+                bilgiParcalari.push(`Benim Puanım: ${kisiselInput.value.trim()}`);
+            }
 
             const gonderilecekVeri = {
                 baslik: baslikInput.value.trim(),
-                bilgi: bilgiInput.value.trim(),
+                bilgi: bilgiParcalari.join(" · "),
                 aciklama: aciklamaInput.value.trim(),
             };
 

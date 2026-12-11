@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const aranan = aramaKutusu.value.trim().toLowerCase();
             const seciliFormat = formatFiltre ? formatFiltre.value : "";
             const seciliTur = turFiltre ? turFiltre.value : "";
-            const minImdb = imdbFiltre && imdbFiltre.value ? parseFloat(imdbFiltre.value) : null;
+            const seciliImdb = imdbFiltre ? imdbFiltre.value : "";
 
             const eslesenler = tumIcerikler.filter((icerik) => {
                 // 1. Başlık araması (yalnızca kart başlıklarını filtreler)
@@ -186,10 +186,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 }
 
-                // 4. Minimum IMDb puanı filtresi
-                if (minImdb !== null) {
+                // 4. IMDb puanı filtresi
+                if (seciliImdb) {
                     const puan = imdbPuaniCikar(icerik.bilgi);
-                    if (puan === null || puan < minImdb) {
+                    if (puan === null) {
+                        return false;
+                    }
+                    if (seciliImdb === "under5") {
+                        if (puan >= 5.0) return false;
+                    } else if (puan < parseFloat(seciliImdb)) {
                         return false;
                     }
                 }

@@ -1,13 +1,28 @@
-:root {
-    --bg: #f6f7fb;
+/* Varsayılan Tema: Aydınlık (Sıcak parşömen, erguvan ve yeşim tonları) */
+:root,
+[data-theme="aydinlik"] {
+    --bg: #faf6f0;
     --surface: #ffffff;
-    --surface-alt: #eef2f9;
-    --text: #1b2232;
-    --text-muted: #526077;
-    --primary: #1d4ed8;
-    --primary-hover: #1e40af;
-    --border: #d8e0ee;
-    --focus: #f59e0b;
+    --surface-alt: #f3ebe1;
+    --header-bg: #2a1829;
+    --header-border: #b8336a;
+    --nav-text: #f3e8ee;
+    --text: #241924;
+    --text-muted: #5d4d5c;
+    --primary: #9e2a5b;
+    --primary-hover: #7f1f48;
+    --accent: #1f6f5b;
+    --border: #e2d5c8;
+    --input-bg: #ffffff;
+    --imdb-summary-bg: #fdf8f0;
+    --imdb-summary-border: #c89b3c;
+    --badge-imdb-bg: #fef3c7;
+    --badge-imdb-text: #92400e;
+    --badge-imdb-border: #f3d078;
+    --badge-personal-bg: #e6f4f0;
+    --badge-personal-text: #145343;
+    --badge-personal-border: #a7d7c9;
+    --focus: #c89b3c;
     --success-bg: #ecfdf5;
     --success-text: #065f46;
     --success-border: #a7f3d0;
@@ -15,7 +30,40 @@
     --error-text: #991b1b;
     --error-border: #fecaca;
     --radius: 12px;
-    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --shadow: 0 4px 18px rgba(42, 24, 41, 0.08);
+}
+
+/* İkinci Tema: Karanlık (Gözü dinlendiren gece siyahı, mor ve kızıl tonları) */
+[data-theme="karanlik"] {
+    --bg: #0b0d14;
+    --surface: #141724;
+    --surface-alt: #1d2133;
+    --header-bg: #07080d;
+    --header-border: #9333ea;
+    --nav-text: #d8d4e8;
+    --text: #e6e4f0;
+    --text-muted: #a2a0b8;
+    --primary: #9333ea;
+    --primary-hover: #7e22ce;
+    --accent: #e11d48;
+    --border: #2a2f45;
+    --input-bg: #0f121c;
+    --imdb-summary-bg: #191c2b;
+    --imdb-summary-border: #e11d48;
+    --badge-imdb-bg: #2c2112;
+    --badge-imdb-text: #fbbf24;
+    --badge-imdb-border: #614417;
+    --badge-personal-bg: #26163b;
+    --badge-personal-text: #d8b4fe;
+    --badge-personal-border: #4c2882;
+    --focus: #f43f5e;
+    --success-bg: #0f2922;
+    --success-text: #6ee7b7;
+    --success-border: #1e5245;
+    --error-bg: #321319;
+    --error-text: #fda4af;
+    --error-border: #6b212e;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
 }
 
 *,
@@ -39,6 +87,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 a:focus-visible,
@@ -58,16 +107,16 @@ textarea:focus-visible {
 
 /* Üst Menü */
 .site-header {
-    background-color: #111827;
+    background-color: var(--header-bg);
     color: #ffffff;
-    border-bottom: 3px solid var(--primary);
+    border-bottom: 3px solid var(--header-border);
 }
 
 .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     padding: 14px 16px;
     flex-wrap: wrap;
 }
@@ -87,7 +136,7 @@ textarea:focus-visible {
 }
 
 .main-nav a {
-    color: #dbe4f3;
+    color: var(--nav-text);
     text-decoration: none;
     padding: 8px 12px;
     border-radius: 8px;
@@ -97,13 +146,29 @@ textarea:focus-visible {
 }
 
 .main-nav a:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.14);
     color: #ffffff;
 }
 
 .main-nav a.active {
     background-color: var(--primary);
     color: #ffffff;
+}
+
+.theme-toggle {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.22);
 }
 
 /* Ana İçerik */
@@ -259,7 +324,7 @@ textarea:focus-visible {
     font-size: 1rem;
     font-family: inherit;
     color: var(--text);
-    background-color: #ffffff;
+    background-color: var(--input-bg);
 }
 
 .result-counter {
@@ -325,15 +390,15 @@ textarea:focus-visible {
 }
 
 .card-badge-imdb {
-    background-color: #fef3c7;
-    color: #92400e;
-    border-color: #fde68a;
+    background-color: var(--badge-imdb-bg);
+    color: var(--badge-imdb-text);
+    border-color: var(--badge-imdb-border);
 }
 
 .card-badge-personal {
-    background-color: #dbeafe;
-    color: #1e40af;
-    border-color: #bfdbfe;
+    background-color: var(--badge-personal-bg);
+    color: var(--badge-personal-text);
+    border-color: var(--badge-personal-border);
 }
 
 .card-desc {
@@ -344,8 +409,8 @@ textarea:focus-visible {
 }
 
 .card-imdb-summary {
-    background-color: #f8fafc;
-    border-left: 3px solid #d97706;
+    background-color: var(--imdb-summary-bg);
+    border-left: 3px solid var(--imdb-summary-border);
     padding: 8px 10px;
     border-radius: 6px;
     font-size: 0.9rem;

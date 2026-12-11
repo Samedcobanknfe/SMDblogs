@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Kare &amp; Sahne{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        (function () {
+            const kayitliTema = localStorage.getItem("tema") || "aydinlik";
+            document.documentElement.setAttribute("data-theme", kayitliTema);
+        })();
+    </script>
 </head>
 <body>
     <header class="site-header">
@@ -16,6 +22,9 @@
                 <a href="{{ url_for('ekle') }}" {% if request.endpoint == 'ekle' %}class="active" aria-current="page"{% endif %}>Ekle</a>
                 <a href="{{ url_for('hakkinda') }}" {% if request.endpoint == 'hakkinda' %}class="active" aria-current="page"{% endif %}>Hakkında</a>
             </nav>
+            <button type="button" id="tema-btn" class="theme-toggle" aria-label="Temayı değiştir">
+                Aydınlık Tema
+            </button>
         </div>
     </header>
 
@@ -29,6 +38,7 @@
         </div>
     </footer>
 
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

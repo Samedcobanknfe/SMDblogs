@@ -1,4 +1,29 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Tema değiştirici (Aydınlık <-> Karanlık)
+    const temaBtn = document.getElementById("tema-btn");
+    const temayiUygula = (tema) => {
+        document.documentElement.setAttribute("data-theme", tema);
+        localStorage.setItem("tema", tema);
+        if (temaBtn) {
+            temaBtn.textContent = tema === "karanlik" ? "Karanlık Tema" : "Aydınlık Tema";
+            temaBtn.setAttribute(
+                "aria-pressed",
+                tema === "karanlik" ? "true" : "false"
+            );
+        }
+    };
+
+    const baslangicTema = localStorage.getItem("tema") || "aydinlik";
+    temayiUygula(baslangicTema);
+
+    if (temaBtn) {
+        temaBtn.addEventListener("click", () => {
+            const mevcut = document.documentElement.getAttribute("data-theme");
+            const yeniTema = mevcut === "karanlik" ? "aydinlik" : "karanlik";
+            temayiUygula(yeniTema);
+        });
+    }
+
     const kartListesi = document.getElementById("kart-listesi");
     const aramaKutusu = document.getElementById("arama-kutusu");
     const temizleBtn = document.getElementById("temizle-btn");

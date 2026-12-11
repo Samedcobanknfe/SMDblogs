@@ -93,6 +93,7 @@ body {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
@@ -309,12 +310,14 @@ textarea:focus-visible {
 }
 
 .search-field label,
+.filter-group label,
 .form-group label {
     font-weight: 600;
     font-size: 0.95rem;
 }
 
 .search-field input,
+.filter-group select,
 .form-group input,
 .form-group textarea {
     width: 100%;
@@ -325,6 +328,25 @@ textarea:focus-visible {
     font-family: inherit;
     color: var(--text);
     background-color: var(--input-bg);
+}
+
+.filter-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
 }
 
 .result-counter {
@@ -555,6 +577,7 @@ textarea:focus-visible {
     }
 
     .card-grid,
+    .filter-bar,
     .form-row {
         grid-template-columns: 1fr;
     }

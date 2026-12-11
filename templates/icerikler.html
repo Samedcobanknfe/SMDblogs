@@ -23,6 +23,34 @@
         <button type="button" id="temizle-btn" class="btn btn-secondary">Temizle</button>
     </div>
 
+    <div class="filter-bar" aria-label="Ek filtreler">
+        <div class="filter-group">
+            <label for="format-filtre">Format</label>
+            <select id="format-filtre" name="format">
+                <option value="">Tümü</option>
+                <option value="film">Film</option>
+                <option value="dizi">Dizi</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="tur-filtre">Tür</label>
+            <select id="tur-filtre" name="tur">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="imdb-filtre">En Düşük IMDb</label>
+            <select id="imdb-filtre" name="imdb">
+                <option value="">Tümü</option>
+                <option value="8.0">8.0+</option>
+                <option value="8.5">8.5+</option>
+                <option value="9.0">9.0+</option>
+            </select>
+        </div>
+    </div>
+
     <p id="sonuc-sayaci" class="result-counter" aria-live="polite">
         Yükleniyor...
     </p>

@@ -27,6 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const kartListesi = document.getElementById("kart-listesi");
     const aramaKutusu = document.getElementById("arama-kutusu");
     const temizleBtn = document.getElementById("temizle-btn");
+    const formatFiltre = document.getElementById("format-filtre");
+    const turFiltre = document.getElementById("tur-filtre");
+    const imdbFiltre = document.getElementById("imdb-filtre");
     const sonucSayaci = document.getElementById("sonuc-sayaci");
     const bosSonuc = document.getElementById("bos-sonuc");
 
@@ -34,6 +37,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // İçerikler sayfası işlevleri
     if (kartListesi && aramaKutusu && temizleBtn && sonucSayaci && bosSonuc) {
+        const imdbPuaniCikar = (bilgi) => {
+            if (!bilgi) return null;
+            const eslesme = bilgi.match(/IMDb:\s*([\d.]+)/i);
+            return eslesme ? parseFloat(eslesme[1]) : null;
+        };
+
+        const turleriDoldur = (veriler) => {
+            if (!turFiltre) return;
+            const turSeti = new Set();
+
+            veriler.forEach((icerik) => {
+                if (!icerik.bilgi) return;
+                const ilkParca = icerik.bilgi.split(" · ")[0] || "";
+                if (
+                    ilkParca.startsWith("IMDb:") ||
+                    ilkParca.startsWith("Benim Puanım:")
+                ) {
+                    return;
+                }
+                ilkParca
+                    .split("/")
+                    .map((t) => t.trim())
+                    .filter(Boolean)
+                    .forEach((t) => turSeti.add(t));
+            });
+
+            turFiltre.innerHTML = '<option value="">Tümü</option>';
+            Array.from(turSeti)
+                .sort((a, b) => a.localeCompare(b, "tr"))
+                .forEach((tur) => {
+                    const secenek = document.createElement("option");
+                    secenek.value = tur.toLowerCase();
+                    secenek.textContent = tur;
+                    turFiltre.appendChild(secenek);
+                });
+        };
         const kartlariCiz = (liste) => {
             kartListesi.innerHTML = "";
 
@@ -119,15 +158,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const filtreleVeGoster = () => {
             const aranan = aramaKutusu.value.trim().toLowerCase();
+            const seciliFormat = formatFiltre ? formatFiltre.value : "";
+            const seciliTur = turFiltre ? turFiltre.value : "";
+            const minImdb = imdbFiltre && imdbFiltre.value ? parseFloat(imdbFiltre.value) : null;
 
-            if (!aranan) {
-                kartlariCiz(tumIcerikler);
-                return;
-            }
+            const eslesenler = tumIcerikler.filter((icerik) => {
+                // 1. Başlık araması (yalnızca kart başlıklarını filtreler)
+                if (aranan && !icerik.baslik.toLowerCase().includes(aranan)) {
+                    return false;
+                }
 
-            const eslesenler = tumIcerikler.filter((icerik) =>
-                icerik.baslik.toLowerCase().includes(aranan)
-            );
+                const bilgiMetni = (icerik.bilgi || "").toLowerCase();
+
+                // 2. Format filtresi (Film / Dizi)
+                if (seciliFormat === "film" && !bilgiMetni.includes("film")) {
+                    return false;
+                }
+                if (seciliFormat === "dizi" && !bilgiMetni.includes("dizi")) {
+                    return false;
+                }
+
+                // 3. Tür filtresi
+                if (seciliTur) {
+                    const ilkParca = (icerik.bilgi || "").split(" · ")[0].toLowerCase();
+                    if (!ilkParca.includes(seciliTur)) {
+                        return false;
+                    }
+                }
+
+                // 4. Minimum IMDb puanı filtresi
+                if (minImdb !== null) {
+                    const puan = imdbPuaniCikar(icerik.bilgi);
+                    if (puan === null || puan < minImdb) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
 
             kartlariCiz(eslesenler);
         };
@@ -142,6 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
             })
             .then((veriler) => {
                 tumIcerikler = veriler;
+                turleriDoldur(tumIcerikler);
                 kartlariCiz(tumIcerikler);
             })
             .catch(() => {
@@ -151,9 +220,15 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
         aramaKutusu.addEventListener("input", filtreleVeGoster);
+        if (formatFiltre) formatFiltre.addEventListener("change", filtreleVeGoster);
+        if (turFiltre) turFiltre.addEventListener("change", filtreleVeGoster);
+        if (imdbFiltre) imdbFiltre.addEventListener("change", filtreleVeGoster);
 
         temizleBtn.addEventListener("click", () => {
             aramaKutusu.value = "";
+            if (formatFiltre) formatFiltre.value = "";
+            if (turFiltre) turFiltre.value = "";
+            if (imdbFiltre) imdbFiltre.value = "";
             filtreleVeGoster();
             aramaKutusu.focus();
         });

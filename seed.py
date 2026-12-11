@@ -9,32 +9,32 @@ SCHEMA_PATH = os.path.join(BASE_DIR, "schema.sql")
 INITIAL_ITEMS = [
     (
         "Interstellar",
-        "Zaman kavramını ve baba-kız bağını uzayın derinlikleriyle harmanlayan, müzikleriyle tüyleri diken diken eden bir başyapıt. Bilim kurgu seven herkesin en az bir kez izlemesi gerekir.",
+        "IMDb Tanımı: Dünya yaşanamaz hale gelirken insanlığın geleceğini kurtarmak için bir grup kaşif, uzayda bir solucan deliğinden geçerek yeni bir yuva arar.\n\nBenim Yorumum: Zaman kavramını ve baba-kız bağını uzayın derinlikleriyle harmanlayan, müzikleriyle tüyleri diken diken eden bir başyapıt. Bilim kurgu seven herkesin en az bir kez izlemesi gerekir.",
         "Bilim Kurgu · Film · IMDb: 8.7/10 · Benim Puanım: 9.5/10",
     ),
     (
         "Dark",
-        "Küçük bir Alman kasabasında kaybolan çocuklarla başlayan, zaman yolculuğunu en tutarlı şekilde işleyen karmaşık ama büyüleyici bir dizi. İzlerken not tutmak isteyebilirsiniz.",
+        "IMDb Tanımı: Küçük bir Alman kasabasında iki çocuğun kaybolması, dört aile arasındaki karanlık sırları ve nesiller boyu uzanan gizemli bağları ortaya çıkarır.\n\nBenim Yorumum: Zaman yolculuğunu en tutarlı şekilde işleyen karmaşık ama büyüleyici bir dizi. İzlerken not tutmak isteyebilirsiniz.",
         "Gizem / Bilim Kurgu · Dizi · IMDb: 8.7/10 · Benim Puanım: 9.5/10",
     ),
     (
         "Parasite",
-        "Sınıf farkını hem kara mizah hem de gerilimle anlatan, temposu bir an bile düşmeyen çok katmanlı bir hikâye. Senaryo kurgusu ders niteliğinde.",
+        "IMDb Tanımı: Yoksul Kim ailesi, tek tek zengin Park ailesinin evine sızarak iş sahibi olur; ancak beklenmedik bir olay tüm planlarını altüst eder.\n\nBenim Yorumum: Sınıf farkını hem kara mizah hem de gerilimle anlatan, temposu bir an bile düşmeyen çok katmanlı bir hikâye. Senaryo kurgusu ders niteliğinde.",
         "Gerilim / Dram · Film · IMDb: 8.5/10 · Benim Puanım: 9/10",
     ),
     (
         "Severance",
-        "İş ve özel hayat anılarını cerrahi bir işlemle birbirinden ayıran bir şirkette geçen, atmosferi ve görsel diliyle son yılların en özgün yapımlarından biri.",
+        "IMDb Tanımı: Bir teknoloji şirketinin çalışanları, iş anıları ile özel hayat anılarını cerrahi bir işlemle kalıcı olarak birbirinden ayırmayı kabul eder.\n\nBenim Yorumum: Atmosferi, kurgusu ve görsel diliyle son yılların en özgün yapımlarından biri. Her bölümün sonunda merak duygusunu zirvede bırakıyor.",
         "Psikolojik Gerilim · Dizi · IMDb: 8.7/10 · Benim Puanım: 9/10",
     ),
     (
         "Whiplash",
-        "Mükemmeliyetçilik ve hırsın sınırlarını zorlayan, ritmi hiç düşmeyen bir müzikal gerilim. Son sahnesindeki davul performansı tek başına bile filmi izlemek için yeterli.",
+        "IMDb Tanımı: Genç ve hırslı bir caz davulcusu, acımasız yöntemleriyle tanınan bir müzik eğitmeninin gözetiminde sınırlarını sonuna kadar zorlar.\n\nBenim Yorumum: Mükemmeliyetçilik ve hırsın bedelini anlatan, ritmi hiç düşmeyen bir müzikal gerilim. Son sahnesindeki davul performansı tek başına bile filmi izlemek için yeterli.",
         "Müzik / Dram · Film · IMDb: 8.5/10 · Benim Puanım: 8.5/10",
     ),
     (
         "Chernobyl",
-        "Tarihin en büyük nükleer felaketini ve arkasındaki ihmaller zincirini belgesel gerçekçiliğinde, nefes kesen bir gerilimle aktaran 5 bölümlük kusursuz bir mini dizi.",
+        "IMDb Tanımı: 1986 yılında Sovyetler Birliği'nde yaşanan Çernobil nükleer felaketinin perde arkasındaki olayları ve krizi durdurmaya çalışan insanların mücadelesini anlatır.\n\nBenim Yorumum: Tarihin en büyük nükleer felaketini ve ihmaller zincirini belgesel gerçekçiliğinde aktaran 5 bölümlük kusursuz bir mini dizi.",
         "Tarih / Dram · Mini Dizi · IMDb: 9.3/10 · Benim Puanım: 9.5/10",
     ),
 ]

@@ -54,10 +54,36 @@ document.addEventListener("DOMContentLoaded", () => {
                     kart.appendChild(rozetGrubu);
                 }
 
-                const aciklamaEl = document.createElement("p");
-                aciklamaEl.className = "card-desc";
-                aciklamaEl.textContent = icerik.aciklama;
-                kart.appendChild(aciklamaEl);
+                const metin = icerik.aciklama || "";
+                const imdbPrefix = "IMDb Tanımı:";
+                const yorumPrefix = "Benim Yorumum:";
+
+                if (metin.includes(imdbPrefix) && metin.includes(yorumPrefix)) {
+                    const parcalar = metin.split(yorumPrefix);
+                    const imdbMetni = parcalar[0].replace(imdbPrefix, "").trim();
+                    const yorumMetni = parcalar.slice(1).join(yorumPrefix).trim();
+
+                    const imdbKutu = document.createElement("div");
+                    imdbKutu.className = "card-imdb-summary";
+                    const imdbBaslik = document.createElement("strong");
+                    imdbBaslik.textContent = "IMDb Tanımı: ";
+                    imdbKutu.appendChild(imdbBaslik);
+                    imdbKutu.appendChild(document.createTextNode(imdbMetni));
+                    kart.appendChild(imdbKutu);
+
+                    const yorumKutu = document.createElement("div");
+                    yorumKutu.className = "card-my-review";
+                    const yorumBaslik = document.createElement("strong");
+                    yorumBaslik.textContent = "Benim Yorumum: ";
+                    yorumKutu.appendChild(yorumBaslik);
+                    yorumKutu.appendChild(document.createTextNode(yorumMetni));
+                    kart.appendChild(yorumKutu);
+                } else {
+                    const aciklamaEl = document.createElement("p");
+                    aciklamaEl.className = "card-desc";
+                    aciklamaEl.textContent = metin;
+                    kart.appendChild(aciklamaEl);
+                }
 
                 kartListesi.appendChild(kart);
             });
@@ -126,6 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const bilgiInput = document.getElementById("bilgi");
             const imdbInput = document.getElementById("imdb-puani");
             const kisiselInput = document.getElementById("kisisel-puan");
+            const imdbOzetInput = document.getElementById("imdb-ozet");
             const aciklamaInput = document.getElementById("aciklama");
 
             const bilgiParcalari = [];
@@ -139,10 +166,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 bilgiParcalari.push(`Benim Puanım: ${kisiselInput.value.trim()}`);
             }
 
+            const imdbOzet = imdbOzetInput ? imdbOzetInput.value.trim() : "";
+            const kisiselYorum = aciklamaInput.value.trim();
+            let birlesikAciklama = kisiselYorum;
+            if (imdbOzet && kisiselYorum) {
+                birlesikAciklama = `IMDb Tanımı: ${imdbOzet}\n\nBenim Yorumum: ${kisiselYorum}`;
+            }
+
             const gonderilecekVeri = {
                 baslik: baslikInput.value.trim(),
                 bilgi: bilgiParcalari.join(" · "),
-                aciklama: aciklamaInput.value.trim(),
+                aciklama: birlesikAciklama,
             };
 
             try {

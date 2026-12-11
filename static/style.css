@@ -343,6 +343,22 @@ textarea:focus-visible {
     overflow-wrap: anywhere;
 }
 
+.card-imdb-summary {
+    background-color: #f8fafc;
+    border-left: 3px solid #d97706;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.card-my-review {
+    font-size: 0.94rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
 /* Ekle Formu */
 .form-section {
     max-width: 640px;

@@ -1,6 +1,9 @@
+import json
 import os
 import sqlite3
 import time
+import urllib.parse
+import urllib.request
 from flask import Flask, jsonify, render_template, request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -120,6 +123,15 @@ def api_icerik_ekle():
 
     conn = get_db_connection()
     try:
+        mevcut_kayit = conn.execute(
+            "SELECT id FROM icerik WHERE LOWER(TRIM(baslik)) = LOWER(?)",
+            (baslik,),
+        ).fetchone()
+        if mevcut_kayit:
+            return jsonify(
+                {"hata": "Bu başlıkta bir yapım arşivde zaten mevcut."}
+            ), 409
+
         cur = conn.execute(
             "INSERT INTO icerik (baslik, aciklama, bilgi, kapak) VALUES (?, ?, ?, ?)",
             (baslik, aciklama, bilgi, kapak),
@@ -133,6 +145,61 @@ def api_icerik_ekle():
         return jsonify(dict(yeni_kayit)), 201
     finally:
         conn.close()
+
+
+@app.route("/api/dogrula", methods=["GET"])
+def api_yapim_dogrula():
+    """TVMaze ve Wikipedia açık API'leri üzerinden film/dizi varlığını kontrol eder."""
+    baslik = (request.args.get("baslik") or "").strip()
+    if not baslik:
+        return jsonify({"bulundu": False, "mesaj": "Lütfen önce bir yapım adı yazın."}), 400
+
+    headers = {"User-Agent": "SMDblog-Project/1.0"}
+
+    # 1. TVMaze API üzerinden dizi kontrolü
+    try:
+        tvmaze_url = "https://api.tvmaze.com/singlesearch/shows?q=" + urllib.parse.quote(baslik)
+        req = urllib.request.Request(tvmaze_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            veri = json.loads(resp.read().decode("utf-8"))
+        resim = (veri.get("image") or {}).get("medium") or (veri.get("image") or {}).get("original") or ""
+        return jsonify(
+            {
+                "bulundu": True,
+                "kaynak": "TVMaze",
+                "baslik": veri.get("name", baslik),
+                "kapak": resim,
+            }
+        ), 200
+    except Exception:
+        pass
+
+    # 2. Wikipedia REST API üzerinden film/yapım kontrolü
+    try:
+        slug = urllib.parse.quote(baslik.replace(" ", "_"))
+        wiki_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}"
+        req = urllib.request.Request(wiki_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            veri = json.loads(resp.read().decode("utf-8"))
+        if veri.get("type") != "disambiguation" and veri.get("title"):
+            resim = (veri.get("thumbnail") or {}).get("source") or ""
+            return jsonify(
+                {
+                    "bulundu": True,
+                    "kaynak": "Wikipedia",
+                    "baslik": veri.get("title", baslik),
+                    "kapak": resim,
+                }
+            ), 200
+    except Exception:
+        pass
+
+    return jsonify(
+        {
+            "bulundu": False,
+            "mesaj": "Açık kaynaklarda bu isimde bir yapım bulunamadı; yine de manuel kaydedebilirsiniz.",
+        }
+    ), 200
 
 
 if __name__ == "__main__":

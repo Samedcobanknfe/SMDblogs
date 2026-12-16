@@ -252,12 +252,57 @@ document.addEventListener("DOMContentLoaded", () => {
     // Ekle sayfası işlevleri
     const ekleForm = document.getElementById("ekle-form");
     const formMesaj = document.getElementById("form-mesaj");
+    const dogrulaBtn = document.getElementById("dogrula-btn");
+    const dogrulamaSonuc = document.getElementById("dogrulama-sonuc");
+
+    if (dogrulaBtn && dogrulamaSonuc) {
+        dogrulaBtn.addEventListener("click", async () => {
+            const baslikInput = document.getElementById("baslik");
+            const kapakInput = document.getElementById("kapak");
+            const arananBaslik = baslikInput ? baslikInput.value.trim() : "";
+
+            if (!arananBaslik) {
+                dogrulamaSonuc.textContent = "Doğrulamak için önce bir film veya dizi adı yazın.";
+                dogrulamaSonuc.className = "verify-status warn";
+                dogrulamaSonuc.hidden = false;
+                return;
+            }
+
+            dogrulamaSonuc.textContent = "Açık kaynaklardan kontrol ediliyor...";
+            dogrulamaSonuc.className = "verify-status";
+            dogrulamaSonuc.hidden = false;
+
+            try {
+                const yanit = await fetch(
+                    `/api/dogrula?baslik=${encodeURIComponent(arananBaslik)}`
+                );
+                const sonuc = await yanit.json();
+
+                if (sonuc.bulundu) {
+                    dogrulamaSonuc.textContent = `Doğrulandı (${sonuc.kaynak}): "${sonuc.baslik}" bulundu.`;
+                    dogrulamaSonuc.className = "verify-status ok";
+                    if (kapakInput && !kapakInput.value.trim() && sonuc.kapak) {
+                        kapakInput.value = sonuc.kapak;
+                    }
+                } else {
+                    dogrulamaSonuc.textContent =
+                        sonuc.mesaj || "Bu isimde bir yapım bulunamadı.";
+                    dogrulamaSonuc.className = "verify-status warn";
+                }
+            } catch {
+                dogrulamaSonuc.textContent =
+                    "Doğrulama servisine ulaşılamadı; manuel olarak kaydedebilirsiniz.";
+                dogrulamaSonuc.className = "verify-status warn";
+            }
+        });
+    }
 
     if (ekleForm && formMesaj) {
         const mesajGoster = (metin, tur) => {
             formMesaj.textContent = metin;
             formMesaj.className = `form-message ${tur}`;
             formMesaj.hidden = false;
+            formMesaj.scrollIntoView({ behavior: "smooth", block: "nearest" });
         };
 
         ekleForm.addEventListener("submit", async (event) => {

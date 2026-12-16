@@ -478,6 +478,32 @@ textarea:focus-visible {
     gap: 12px;
 }
 
+.input-with-btn {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.input-with-btn input {
+    flex: 1;
+    min-width: 0;
+}
+
+.verify-status {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.verify-status.ok {
+    color: var(--success-text);
+}
+
+.verify-status.warn {
+    color: var(--error-text);
+}
+
 .form-group {
     display: flex;
     flex-direction: column;
@@ -581,7 +607,8 @@ textarea:focus-visible {
         font-size: 1.6rem;
     }
 
-    .search-bar {
+    .search-bar,
+    .input-with-btn {
         flex-direction: column;
         align-items: stretch;
     }

@@ -14,13 +14,19 @@
     <form id="ekle-form" class="entry-form" novalidate>
         <div class="form-group">
             <label for="baslik">Film veya Dizi Adı <span aria-hidden="true">*</span></label>
-            <input
-                type="text"
-                id="baslik"
-                name="baslik"
-                placeholder="Örn: Inception"
-                required
-            >
+            <div class="input-with-btn">
+                <input
+                    type="text"
+                    id="baslik"
+                    name="baslik"
+                    placeholder="Örn: Inception"
+                    required
+                >
+                <button type="button" id="dogrula-btn" class="btn btn-secondary">
+                    Yapımı Doğrula
+                </button>
+            </div>
+            <p id="dogrulama-sonuc" class="verify-status" aria-live="polite" hidden></p>
         </div>
 
         <div class="form-row">

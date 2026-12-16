@@ -167,18 +167,64 @@ TUR_CEVIRI = {
 }
 
 
-@app.route("/api/dogrula", methods=["GET"])
-def api_yapim_dogrula():
-    """TVMaze ve Wikipedia açık API'leri üzerinden film/dizi varlığını ve temel bilgilerini getirir."""
-    baslik = (request.args.get("baslik") or "").strip()
-    if not baslik:
-        return jsonify({"bulundu": False, "mesaj": "Lütfen önce bir yapım adı yazın."}), 400
-
+def _wikipedia_ara(baslik, sadece_film=False):
+    """Wikipedia REST API üzerinden yapım bilgisi arar."""
     headers = {"User-Agent": "SMDblog-Project/1.0"}
+    adaylar = [f"{baslik} (film)", baslik] if sadece_film else [baslik, f"{baslik} (film)"]
 
-    # 1. TVMaze API üzerinden dizi kontrolü ve detaylar
+    for aday in adaylar:
+        try:
+            slug = urllib.parse.quote(aday.replace(" ", "_"))
+            wiki_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}"
+            req = urllib.request.Request(wiki_url, headers=headers)
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                veri = json.loads(resp.read().decode("utf-8"))
+            if veri.get("type") == "disambiguation" or not veri.get("title"):
+                continue
+
+            aciklama_kisa = (veri.get("description") or "").lower()
+            if sadece_film and "film" not in aciklama_kisa and "movie" not in aciklama_kisa:
+                continue
+
+            bilgi = ""
+            if "film" in aciklama_kisa or "movie" in aciklama_kisa:
+                bilgi = "Film"
+            elif "series" in aciklama_kisa or "television" in aciklama_kisa:
+                bilgi = "Dizi"
+
+            imdb_ozet = (veri.get("extract") or "").strip()
+            sure_sezon = ""
+            dk_eslesme = re.search(
+                r"(\d{2,3})\s*(?:minutes|min)\b", imdb_ozet, re.IGNORECASE
+            )
+            if dk_eslesme:
+                toplam_dk = int(dk_eslesme.group(1))
+                saat, dk = divmod(toplam_dk, 60)
+                sure_sezon = f"{saat} sa {dk} dk" if saat > 0 else f"{dk} dk"
+
+            resim = (veri.get("thumbnail") or {}).get("source") or ""
+            return {
+                "bulundu": True,
+                "kaynak": "Wikipedia",
+                "baslik": veri.get("title", baslik),
+                "bilgi": bilgi,
+                "sure_sezon": sure_sezon,
+                "imdb_puani": "",
+                "imdb_ozet": imdb_ozet,
+                "kapak": resim,
+            }
+        except Exception:
+            continue
+    return None
+
+
+def _tvmaze_ara(baslik):
+    """TVMaze API üzerinden dizi bilgisi arar."""
+    headers = {"User-Agent": "SMDblog-Project/1.0"}
     try:
-        tvmaze_url = "https://api.tvmaze.com/singlesearch/shows?q=" + urllib.parse.quote(baslik)
+        tvmaze_url = "https://api.tvmaze.com/singlesearch/shows?q=" + urllib.parse.quote(
+            baslik
+        )
         req = urllib.request.Request(tvmaze_url, headers=headers)
         with urllib.request.urlopen(req, timeout=6) as resp:
             veri = json.loads(resp.read().decode("utf-8"))
@@ -203,61 +249,50 @@ def api_yapim_dogrula():
         imdb_puani = f"{puan}/10" if puan else ""
         ozet_ham = veri.get("summary") or ""
         imdb_ozet = re.sub(r"<[^>]+>", "", ozet_ham).strip()
-        resim = (veri.get("image") or {}).get("medium") or (veri.get("image") or {}).get("original") or ""
+        resim = (
+            (veri.get("image") or {}).get("medium")
+            or (veri.get("image") or {}).get("original")
+            or ""
+        )
 
-        return jsonify(
-            {
-                "bulundu": True,
-                "kaynak": "TVMaze",
-                "baslik": veri.get("name", baslik),
-                "bilgi": bilgi,
-                "sure_sezon": sure_sezon,
-                "imdb_puani": imdb_puani,
-                "imdb_ozet": imdb_ozet,
-                "kapak": resim,
-            }
-        ), 200
+        return {
+            "bulundu": True,
+            "kaynak": "TVMaze",
+            "baslik": veri.get("name", baslik),
+            "bilgi": bilgi,
+            "sure_sezon": sure_sezon,
+            "imdb_puani": imdb_puani,
+            "imdb_ozet": imdb_ozet,
+            "kapak": resim,
+        }
     except Exception:
-        pass
+        return None
 
-    # 2. Wikipedia REST API üzerinden film/yapım kontrolü ve detaylar
-    try:
-        slug = urllib.parse.quote(baslik.replace(" ", "_"))
-        wiki_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}"
-        req = urllib.request.Request(wiki_url, headers=headers)
-        with urllib.request.urlopen(req, timeout=6) as resp:
-            veri = json.loads(resp.read().decode("utf-8"))
-        if veri.get("type") != "disambiguation" and veri.get("title"):
-            aciklama_kisa = (veri.get("description") or "").lower()
-            bilgi = ""
-            if "film" in aciklama_kisa or "movie" in aciklama_kisa:
-                bilgi = "Film"
-            elif "series" in aciklama_kisa or "television" in aciklama_kisa:
-                bilgi = "Dizi"
 
-            imdb_ozet = (veri.get("extract") or "").strip()
-            sure_sezon = ""
-            dk_eslesme = re.search(r"(\d{2,3})\s*(?:minutes|min)\b", imdb_ozet, re.IGNORECASE)
-            if dk_eslesme:
-                toplam_dk = int(dk_eslesme.group(1))
-                saat, dk = divmod(toplam_dk, 60)
-                sure_sezon = f"{saat} sa {dk} dk" if saat > 0 else f"{dk} dk"
+@app.route("/api/dogrula", methods=["GET"])
+def api_yapim_dogrula():
+    """TVMaze ve Wikipedia açık API'leri üzerinden film/dizi varlığını ve temel bilgilerini getirir."""
+    baslik = (request.args.get("baslik") or "").strip()
+    tur = (request.args.get("tur") or "oto").strip().lower()
 
-            resim = (veri.get("thumbnail") or {}).get("source") or ""
-            return jsonify(
-                {
-                    "bulundu": True,
-                    "kaynak": "Wikipedia",
-                    "baslik": veri.get("title", baslik),
-                    "bilgi": bilgi,
-                    "sure_sezon": sure_sezon,
-                    "imdb_puani": "",
-                    "imdb_ozet": imdb_ozet,
-                    "kapak": resim,
-                }
-            ), 200
-    except Exception:
-        pass
+    if not baslik:
+        return jsonify({"bulundu": False, "mesaj": "Lütfen önce bir yapım adı yazın."}), 400
+
+    sonuc = None
+    if tur == "film":
+        sonuc = _wikipedia_ara(baslik, sadece_film=True) or _wikipedia_ara(baslik)
+    elif tur == "dizi":
+        sonuc = _tvmaze_ara(baslik) or _wikipedia_ara(baslik)
+    else:
+        # Otomatik: önce ünlü bir film sayfası var mı kontrol et, yoksa TVMaze, o da yoksa genel Wikipedia
+        sonuc = (
+            _wikipedia_ara(baslik, sadece_film=True)
+            or _tvmaze_ara(baslik)
+            or _wikipedia_ara(baslik)
+        )
+
+    if sonuc:
+        return jsonify(sonuc), 200
 
     return jsonify(
         {

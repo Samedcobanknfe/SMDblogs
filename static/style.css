@@ -627,6 +627,16 @@ textarea:focus-visible {
     min-width: 0;
 }
 
+.input-with-btn select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--text);
+    background-color: var(--input-bg);
+}
+
 .verify-status {
     margin: 4px 0 0;
     font-size: 0.88rem;

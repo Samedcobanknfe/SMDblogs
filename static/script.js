@@ -380,6 +380,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const kapakInput = document.getElementById("kapak");
             const imdbOzetInput = document.getElementById("imdb-ozet");
             const arananBaslik = baslikInput ? baslikInput.value.trim() : "";
+            const turSecici = document.getElementById("dogrulama-turu");
+            const seciliTur = turSecici ? turSecici.value : "oto";
 
             if (!arananBaslik) {
                 dogrulamaSonuc.textContent = "Doğrulamak için önce bir film veya dizi adı yazın.";
@@ -394,29 +396,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             try {
                 const yanit = await fetch(
-                    `/api/dogrula?baslik=${encodeURIComponent(arananBaslik)}`
+                    `/api/dogrula?baslik=${encodeURIComponent(arananBaslik)}&tur=${encodeURIComponent(seciliTur)}`
                 );
                 const sonuc = await yanit.json();
 
                 if (sonuc.bulundu) {
-                    dogrulamaSonuc.textContent = `Doğrulandı (${sonuc.kaynak}): "${sonuc.baslik}" bulundu. Boş alanlar dolduruldu (düzenleyebilirsiniz).`;
+                    dogrulamaSonuc.textContent = `Doğrulandı (${sonuc.kaynak}): "${sonuc.baslik}" bilgileri getirildi (düzenleyebilirsiniz).`;
                     dogrulamaSonuc.className = "verify-status ok";
 
-                    if (bilgiInput && !bilgiInput.value.trim() && sonuc.bilgi) {
-                        bilgiInput.value = sonuc.bilgi;
-                    }
-                    if (sureSezonInput && !sureSezonInput.value.trim() && sonuc.sure_sezon) {
-                        sureSezonInput.value = sonuc.sure_sezon;
-                    }
-                    if (imdbInput && !imdbInput.value.trim() && sonuc.imdb_puani) {
-                        imdbInput.value = sonuc.imdb_puani;
-                    }
-                    if (kapakInput && !kapakInput.value.trim() && sonuc.kapak) {
-                        kapakInput.value = sonuc.kapak;
-                    }
-                    if (imdbOzetInput && !imdbOzetInput.value.trim() && sonuc.imdb_ozet) {
-                        imdbOzetInput.value = sonuc.imdb_ozet;
-                    }
+                    if (bilgiInput) bilgiInput.value = sonuc.bilgi || "";
+                    if (sureSezonInput) sureSezonInput.value = sonuc.sure_sezon || "";
+                    if (imdbInput) imdbInput.value = sonuc.imdb_puani || "";
+                    if (kapakInput) kapakInput.value = sonuc.kapak || "";
+                    if (imdbOzetInput) imdbOzetInput.value = sonuc.imdb_ozet || "";
                 } else {
                     dogrulamaSonuc.textContent =
                         sonuc.mesaj || "Bu isimde bir yapım bulunamadı.";

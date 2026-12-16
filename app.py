@@ -1,11 +1,16 @@
 import os
 import sqlite3
+import time
 from flask import Flask, jsonify, render_template, request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 DB_PATH = os.path.join(DATA_DIR, "site.db")
 SCHEMA_PATH = os.path.join(BASE_DIR, "schema.sql")
+
+SAATLIK_EKLEME_LIMITI = 10
+SAAT_SANIYE = 3600
+ekleme_gecmisi = {}
 
 app = Flask(__name__)
 
@@ -83,7 +88,21 @@ def api_icerikleri_listele():
 
 @app.route("/api/icerikler", methods=["POST"])
 def api_icerik_ekle():
-    """Yeni bir içerik kaydı oluşturur. Başlık veya açıklama eksikse 400 döndürür."""
+    """Yeni bir içerik kaydı oluşturur. Başlık/açıklama eksikse 400, saatlik sınır aşılırsa 429 döndürür."""
+    istemci_ip = request.remote_addr or "local"
+    simdi = time.time()
+    son_bir_saat = [
+        t for t in ekleme_gecmisi.get(istemci_ip, []) if simdi - t < SAAT_SANIYE
+    ]
+    ekleme_gecmisi[istemci_ip] = son_bir_saat
+
+    if len(son_bir_saat) >= SAATLIK_EKLEME_LIMITI:
+        return jsonify(
+            {
+                "hata": "Saatlik sınıra ulaşıldı. Spam koruması nedeniyle saatte en fazla 10 ekleme yapabilirsiniz."
+            }
+        ), 429
+
     veri = request.get_json(silent=True)
     if veri is None:
         veri = request.form
@@ -106,6 +125,7 @@ def api_icerik_ekle():
             (baslik, aciklama, bilgi, kapak),
         )
         conn.commit()
+        ekleme_gecmisi[istemci_ip].append(simdi)
         yeni_kayit = conn.execute(
             "SELECT id, baslik, aciklama, bilgi, kapak, olusturma FROM icerik WHERE id = ?",
             (cur.lastrowid,),

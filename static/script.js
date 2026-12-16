@@ -258,7 +258,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dogrulaBtn && dogrulamaSonuc) {
         dogrulaBtn.addEventListener("click", async () => {
             const baslikInput = document.getElementById("baslik");
+            const bilgiInput = document.getElementById("bilgi");
+            const sureSezonInput = document.getElementById("sure-sezon");
+            const imdbInput = document.getElementById("imdb-puani");
             const kapakInput = document.getElementById("kapak");
+            const imdbOzetInput = document.getElementById("imdb-ozet");
             const arananBaslik = baslikInput ? baslikInput.value.trim() : "";
 
             if (!arananBaslik) {
@@ -279,10 +283,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 const sonuc = await yanit.json();
 
                 if (sonuc.bulundu) {
-                    dogrulamaSonuc.textContent = `Doğrulandı (${sonuc.kaynak}): "${sonuc.baslik}" bulundu.`;
+                    dogrulamaSonuc.textContent = `Doğrulandı (${sonuc.kaynak}): "${sonuc.baslik}" bulundu. Boş alanlar dolduruldu (düzenleyebilirsiniz).`;
                     dogrulamaSonuc.className = "verify-status ok";
+
+                    if (bilgiInput && !bilgiInput.value.trim() && sonuc.bilgi) {
+                        bilgiInput.value = sonuc.bilgi;
+                    }
+                    if (sureSezonInput && !sureSezonInput.value.trim() && sonuc.sure_sezon) {
+                        sureSezonInput.value = sonuc.sure_sezon;
+                    }
+                    if (imdbInput && !imdbInput.value.trim() && sonuc.imdb_puani) {
+                        imdbInput.value = sonuc.imdb_puani;
+                    }
                     if (kapakInput && !kapakInput.value.trim() && sonuc.kapak) {
                         kapakInput.value = sonuc.kapak;
+                    }
+                    if (imdbOzetInput && !imdbOzetInput.value.trim() && sonuc.imdb_ozet) {
+                        imdbOzetInput.value = sonuc.imdb_ozet;
                     }
                 } else {
                     dogrulamaSonuc.textContent =

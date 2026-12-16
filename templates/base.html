@@ -22,8 +22,20 @@
                 <a href="{{ url_for('ekle') }}" {% if request.endpoint == 'ekle' %}class="active" aria-current="page"{% endif %}>Ekle</a>
                 <a href="{{ url_for('hakkinda') }}" {% if request.endpoint == 'hakkinda' %}class="active" aria-current="page"{% endif %}>Hakkında</a>
             </nav>
-            <button type="button" id="tema-btn" class="theme-toggle" aria-label="Temayı değiştir">
-                Aydınlık Tema
+            <button
+                type="button"
+                id="tema-btn"
+                class="theme-switch"
+                role="switch"
+                aria-checked="false"
+                aria-label="Karanlık temayı aç veya kapat"
+                title="Aydınlık / Karanlık Tema"
+            >
+                <span class="theme-switch-track" aria-hidden="true">
+                    <span class="theme-switch-icon">☀</span>
+                    <span class="theme-switch-icon">☾</span>
+                    <span class="theme-switch-thumb"></span>
+                </span>
             </button>
         </div>
     </header>

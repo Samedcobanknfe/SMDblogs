@@ -5,10 +5,11 @@ document.addEventListener("DOMContentLoaded", () => {
         document.documentElement.setAttribute("data-theme", tema);
         localStorage.setItem("tema", tema);
         if (temaBtn) {
-            temaBtn.textContent = tema === "karanlik" ? "Karanlık Tema" : "Aydınlık Tema";
+            const karanlikMi = tema === "karanlik";
+            temaBtn.setAttribute("aria-checked", karanlikMi ? "true" : "false");
             temaBtn.setAttribute(
-                "aria-pressed",
-                tema === "karanlik" ? "true" : "false"
+                "title",
+                karanlikMi ? "Karanlık Tema (Aydınlığa geç)" : "Aydınlık Tema (Karanlığa geç)"
             );
         }
     };

@@ -34,11 +34,12 @@ SMDblog/
    ```powershell
    pip install -r requirements.txt
    ```
-3. Veritabanını oluşturun ve örnek verileri yükleyin:
+3. Veritabanını oluşturun ve `data/baslangic.json` içindeki başlangıç verilerini yükleyin:
    ```powershell
    py seed.py
    ```
-4. Uygulamayı başlatın *(Faz 2'de aktif olacak)*:
+   *(Geliştirici notu: Yerel veritabanındaki güncel kayıtları başlangıç arşivine aktarmak için `py seed.py --aktar` komutu kullanılır.)*
+4. Uygulamayı başlatın:
    ```powershell
    py app.py
    ```

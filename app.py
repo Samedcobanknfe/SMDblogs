@@ -202,6 +202,28 @@ def _wikipedia_ara(baslik, sadece_film=False):
                 saat, dk = divmod(toplam_dk, 60)
                 sure_sezon = f"{saat} sa {dk} dk" if saat > 0 else f"{dk} dk"
 
+            # Wikipedia özetinde süre yoksa Wikidata P2047 (duration) üzerinden süreyi al
+            qid = veri.get("wikibase_item")
+            if not sure_sezon and qid:
+                try:
+                    wd_url = f"https://www.wikidata.org/wiki/Special:EntityData/{qid}.json"
+                    req_wd = urllib.request.Request(wd_url, headers=headers)
+                    with urllib.request.urlopen(req_wd, timeout=6) as resp_wd:
+                        wd = json.loads(resp_wd.read().decode("utf-8"))
+                    p2047 = (
+                        wd.get("entities", {})
+                        .get(qid, {})
+                        .get("claims", {})
+                        .get("P2047", [])
+                    )
+                    if p2047:
+                        ham_sure = p2047[0]["mainsnak"]["datavalue"]["value"]["amount"]
+                        toplam_dk = int(float(ham_sure.lstrip("+")))
+                        saat, dk = divmod(toplam_dk, 60)
+                        sure_sezon = f"{saat} sa {dk} dk" if saat > 0 else f"{dk} dk"
+                except Exception:
+                    pass
+
             resim = (veri.get("thumbnail") or {}).get("source") or ""
             return {
                 "bulundu": True,

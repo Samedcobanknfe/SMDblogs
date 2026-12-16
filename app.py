@@ -267,5 +267,37 @@ def api_yapim_dogrula():
     ), 200
 
 
+@app.route("/api/icerikler/sil", methods=["POST"])
+def api_icerikleri_sil():
+    """Seçilen içerik ID'lerini SQLite veritabanından kalıcı olarak siler."""
+    veri = request.get_json(silent=True) or {}
+    idler = veri.get("ids")
+
+    if not isinstance(idler, list) or not idler:
+        return jsonify({"hata": "Silinecek en az bir içerik seçmelisiniz."}), 400
+
+    temiz_idler = []
+    for item in idler:
+        try:
+            temiz_idler.append(int(item))
+        except (TypeError, ValueError):
+            continue
+
+    if not temiz_idler:
+        return jsonify({"hata": "Geçerli içerik kimliği bulunamadı."}), 400
+
+    yer_tutucular = ",".join("?" for _ in temiz_idler)
+    conn = get_db_connection()
+    try:
+        cur = conn.execute(
+            f"DELETE FROM icerik WHERE id IN ({yer_tutucular})",
+            temiz_idler,
+        )
+        conn.commit()
+        return jsonify({"silinen": cur.rowcount}), 200
+    finally:
+        conn.close()
+
+
 if __name__ == "__main__":
     app.run(debug=True)

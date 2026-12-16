@@ -254,6 +254,109 @@ document.addEventListener("DOMContentLoaded", () => {
     const formMesaj = document.getElementById("form-mesaj");
     const dogrulaBtn = document.getElementById("dogrula-btn");
     const dogrulamaSonuc = document.getElementById("dogrulama-sonuc");
+    const yonetimListesi = document.getElementById("yonetim-listesi");
+    const yonetimSayaci = document.getElementById("yonetim-sayaci");
+    const secilenleriSilBtn = document.getElementById("secilenleri-sil-btn");
+    let yonetimKayitlari = [];
+    const seciliIdler = new Set();
+
+    const silButonunuGuncelle = () => {
+        if (!secilenleriSilBtn) return;
+        const sayi = seciliIdler.size;
+        secilenleriSilBtn.textContent = `Seçilenleri Sil (${sayi})`;
+        secilenleriSilBtn.disabled = sayi === 0;
+    };
+
+    const yonetimListesiniCiz = () => {
+        if (!yonetimListesi || !yonetimSayaci) return;
+        yonetimListesi.innerHTML = "";
+
+        yonetimKayitlari.forEach((icerik) => {
+            const li = document.createElement("li");
+            li.className = "manage-item";
+
+            const label = document.createElement("label");
+            label.className = "manage-item-label";
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "card-select-checkbox";
+            cb.checked = seciliIdler.has(icerik.id);
+            cb.addEventListener("change", () => {
+                if (cb.checked) {
+                    seciliIdler.add(icerik.id);
+                } else {
+                    seciliIdler.delete(icerik.id);
+                }
+                silButonunuGuncelle();
+            });
+
+            const bilgiWrap = document.createElement("span");
+            bilgiWrap.className = "manage-item-info";
+
+            const baslikStrong = document.createElement("strong");
+            baslikStrong.textContent = icerik.baslik;
+            bilgiWrap.appendChild(baslikStrong);
+
+            if (icerik.bilgi) {
+                const detaySpan = document.createElement("span");
+                detaySpan.className = "manage-item-meta";
+                detaySpan.textContent = icerik.bilgi;
+                bilgiWrap.appendChild(detaySpan);
+            }
+
+            label.appendChild(cb);
+            label.appendChild(bilgiWrap);
+            li.appendChild(label);
+            yonetimListesi.appendChild(li);
+        });
+
+        yonetimSayaci.textContent = `${yonetimKayitlari.length} kayıtlı içerik`;
+    };
+
+    if (yonetimListesi && yonetimSayaci) {
+        fetch("/api/icerikler")
+            .then((r) => (r.ok ? r.json() : []))
+            .then((veriler) => {
+                yonetimKayitlari = veriler;
+                yonetimListesiniCiz();
+            })
+            .catch(() => {
+                yonetimSayaci.textContent = "Kayıtlar yüklenemedi.";
+            });
+    }
+
+    if (secilenleriSilBtn) {
+        secilenleriSilBtn.addEventListener("click", async () => {
+            if (seciliIdler.size === 0) return;
+
+            const onay = window.confirm(
+                `Seçili ${seciliIdler.size} içeriği kalıcı olarak silmek istediğinize emin misiniz?`
+            );
+            if (!onay) return;
+
+            try {
+                const yanit = await fetch("/api/icerikler/sil", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ids: Array.from(seciliIdler) }),
+                });
+
+                if (!yanit.ok) {
+                    throw new Error("Silme başarısız.");
+                }
+
+                yonetimKayitlari = yonetimKayitlari.filter(
+                    (icerik) => !seciliIdler.has(icerik.id)
+                );
+                seciliIdler.clear();
+                silButonunuGuncelle();
+                yonetimListesiniCiz();
+            } catch {
+                window.alert("Seçilen içerikler silinirken bir hata oluştu.");
+            }
+        });
+    }
 
     if (dogrulaBtn && dogrulamaSonuc) {
         dogrulaBtn.addEventListener("click", async () => {
@@ -379,6 +482,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 ekleForm.reset();
+                if (yonetimListesi) {
+                    yonetimKayitlari.unshift(sonuc);
+                    yonetimListesiniCiz();
+                }
                 mesajGoster(
                     `"${sonuc.baslik}" başarıyla kaydedildi! İçerikler sayfasından görüntüleyebilirsiniz.`,
                     "success"

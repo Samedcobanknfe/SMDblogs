@@ -107,5 +107,21 @@
             <a href="{{ url_for('icerikler') }}" class="btn btn-secondary">İçeriklere Dön</a>
         </div>
     </form>
+
+    <section class="manage-section" aria-labelledby="yonetim-baslik">
+        <h2 id="yonetim-baslik">Kayıtlı İçerikleri Sil</h2>
+        <p class="section-desc">
+            Kaldırmak istediğiniz film veya dizileri seçip toplu olarak silebilirsiniz.
+        </p>
+        <div class="list-toolbar">
+            <p id="yonetim-sayaci" class="result-counter" aria-live="polite">
+                Yükleniyor...
+            </p>
+            <button type="button" id="secilenleri-sil-btn" class="btn btn-danger" disabled>
+                Seçilenleri Sil (0)
+            </button>
+        </div>
+        <ul id="yonetim-listesi" class="manage-list"></ul>
+    </section>
 </section>
 {% endblock %}

@@ -453,6 +453,10 @@ textarea:focus-visible {
     font-size: 1.3rem;
 }
 
+.manage-search {
+    margin-bottom: 14px;
+}
+
 .manage-list {
     list-style: none;
     margin: 0;

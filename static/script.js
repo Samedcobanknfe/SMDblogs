@@ -257,6 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dogrulamaSonuc = document.getElementById("dogrulama-sonuc");
     const yonetimListesi = document.getElementById("yonetim-listesi");
     const yonetimSayaci = document.getElementById("yonetim-sayaci");
+    const yonetimArama = document.getElementById("yonetim-arama");
     const secilenleriSilBtn = document.getElementById("secilenleri-sil-btn");
     let yonetimKayitlari = [];
     const seciliIdler = new Set();
@@ -272,7 +273,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!yonetimListesi || !yonetimSayaci) return;
         yonetimListesi.innerHTML = "";
 
-        yonetimKayitlari.forEach((icerik) => {
+        const aranan = yonetimArama ? yonetimArama.value.trim().toLowerCase() : "";
+        const gosterilecekler = aranan
+            ? yonetimKayitlari.filter((icerik) =>
+                  icerik.baslik.toLowerCase().includes(aranan)
+              )
+            : yonetimKayitlari;
+
+        gosterilecekler.forEach((icerik) => {
             const li = document.createElement("li");
             li.className = "manage-item";
 
@@ -312,8 +320,12 @@ document.addEventListener("DOMContentLoaded", () => {
             yonetimListesi.appendChild(li);
         });
 
-        yonetimSayaci.textContent = `${yonetimKayitlari.length} kayıtlı içerik`;
+        yonetimSayaci.textContent = `${gosterilecekler.length} / ${yonetimKayitlari.length} kayıtlı içerik`;
     };
+
+    if (yonetimArama) {
+        yonetimArama.addEventListener("input", yonetimListesiniCiz);
+    }
 
     if (yonetimListesi && yonetimSayaci) {
         fetch("/api/icerikler")

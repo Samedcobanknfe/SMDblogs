@@ -111,8 +111,18 @@
     <section class="manage-section" aria-labelledby="yonetim-baslik">
         <h2 id="yonetim-baslik">Kayıtlı İçerikleri Sil</h2>
         <p class="section-desc">
-            Kaldırmak istediğiniz film veya dizileri seçip toplu olarak silebilirsiniz.
+            Kaldırmak istediğiniz film veya dizileri arayıp seçerek toplu olarak silebilirsiniz.
         </p>
+        <div class="form-group manage-search">
+            <label for="yonetim-arama">Kayıtlı içeriklerde ara</label>
+            <input
+                type="search"
+                id="yonetim-arama"
+                name="yonetim_arama"
+                placeholder="Örn: Dark, Inception..."
+                autocomplete="off"
+            >
+        </div>
         <div class="list-toolbar">
             <p id="yonetim-sayaci" class="result-counter" aria-live="polite">
                 Yükleniyor...

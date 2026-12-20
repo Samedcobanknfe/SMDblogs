@@ -1,11 +1,13 @@
 import json
 import os
 import re
+import secrets
 import sqlite3
 import time
 import urllib.parse
 import urllib.request
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, session
+from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -17,6 +19,7 @@ SAAT_SANIYE = 3600
 ekleme_gecmisi = {}
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
 
 def get_db_connection():
@@ -28,17 +31,30 @@ def get_db_connection():
 
 
 def ensure_db():
-    """Veritabanı tablosunun mevcut olduğundan emin olur."""
+    """Veritabanı tablolarının ve gerekli sütunların mevcut olduğundan emin olur."""
     conn = get_db_connection()
     try:
         with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
             conn.executescript(f.read())
+        sutunlar = [row[1] for row in conn.execute("PRAGMA table_info(icerik)").fetchall()]
+        if "ekleyen" not in sutunlar:
+            conn.execute("ALTER TABLE icerik ADD COLUMN ekleyen TEXT DEFAULT 'Arşiv'")
         conn.commit()
     finally:
         conn.close()
 
 
 ensure_db()
+
+
+@app.context_processor
+def inject_user():
+    """Tüm HTML şablonlarına oturum açmış kullanıcı bilgisini otomatik gönderir."""
+    kullanici_adi = session.get("kullanici_adi")
+    rol = session.get("rol")
+    if kullanici_adi:
+        return {"aktif_kullanici": {"kullanici_adi": kullanici_adi, "rol": rol}}
+    return {"aktif_kullanici": None}
 
 
 # --- Sayfa Rotaları ---
@@ -71,6 +87,99 @@ def ekle():
 def hakkinda():
     """Site hakkında ve konu gerekçesi sayfası."""
     return render_template("hakkinda.html")
+
+
+@app.route("/giris")
+def giris():
+    """Giriş yap ve kaydol sayfası."""
+    return render_template("giris.html")
+
+
+# --- Kimlik Doğrulama (Oturum) API Uçları ---
+
+
+@app.route("/api/kaydol", methods=["POST"])
+def api_kaydol():
+    """Yeni normal kullanıcı hesabı oluşturur ve oturumu başlatır."""
+    veri = request.get_json(silent=True) or {}
+    kullanici_adi = (veri.get("kullanici_adi") or "").strip()
+    sifre = veri.get("sifre") or ""
+
+    if len(kullanici_adi) < 3:
+        return jsonify({"hata": "Kullanıcı adı en az 3 karakter olmalıdır."}), 400
+    if len(sifre) < 4:
+        return jsonify({"hata": "Şifre en az 4 karakter olmalıdır."}), 400
+
+    sifre_hash = generate_password_hash(sifre)
+    conn = get_db_connection()
+    try:
+        mevcut = conn.execute(
+            "SELECT id FROM kullanici WHERE LOWER(kullanici_adi) = LOWER(?)",
+            (kullanici_adi,),
+        ).fetchone()
+        if mevcut:
+            return jsonify({"hata": "Bu kullanıcı adı zaten alınmış."}), 409
+
+        conn.execute(
+            "INSERT INTO kullanici (kullanici_adi, sifre_hash, rol) VALUES (?, ?, 'kullanici')",
+            (kullanici_adi, sifre_hash),
+        )
+        conn.commit()
+        session["kullanici_adi"] = kullanici_adi
+        session["rol"] = "kullanici"
+        return jsonify({"kullanici_adi": kullanici_adi, "rol": "kullanici"}), 201
+    finally:
+        conn.close()
+
+
+@app.route("/api/giris", methods=["POST"])
+def api_giris():
+    """Kullanıcı adı ve şifre doğrulaması yaparak oturum açar."""
+    veri = request.get_json(silent=True) or {}
+    kullanici_adi = (veri.get("kullanici_adi") or "").strip()
+    sifre = veri.get("sifre") or ""
+
+    if not kullanici_adi or not sifre:
+        return jsonify({"hata": "Kullanıcı adı ve şifre zorunludur."}), 400
+
+    conn = get_db_connection()
+    try:
+        kullanici = conn.execute(
+            "SELECT id, kullanici_adi, sifre_hash, rol FROM kullanici WHERE LOWER(kullanici_adi) = LOWER(?)",
+            (kullanici_adi,),
+        ).fetchone()
+        if not kullanici or not check_password_hash(kullanici["sifre_hash"], sifre):
+            return jsonify({"hata": "Kullanıcı adı veya şifre hatalı."}), 401
+
+        session["kullanici_adi"] = kullanici["kullanici_adi"]
+        session["rol"] = kullanici["rol"]
+        return jsonify(
+            {"kullanici_adi": kullanici["kullanici_adi"], "rol": kullanici["rol"]}
+        ), 200
+    finally:
+        conn.close()
+
+
+@app.route("/api/cikis", methods=["POST"])
+def api_cikis():
+    """Aktif kullanıcı oturumunu kapatır."""
+    session.clear()
+    return jsonify({"mesaj": "Çıkış yapıldı."}), 200
+
+
+@app.route("/api/ben", methods=["GET"])
+def api_ben():
+    """Aktif oturumdaki kullanıcı bilgisini döndürür."""
+    kullanici_adi = session.get("kullanici_adi")
+    if not kullanici_adi:
+        return jsonify({"giris_yapildi": False}), 200
+    return jsonify(
+        {
+            "giris_yapildi": True,
+            "kullanici_adi": kullanici_adi,
+            "rol": session.get("rol"),
+        }
+    ), 200
 
 
 # --- API Uçları ---

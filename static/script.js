@@ -25,6 +25,78 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Çıkış yapma düğmesi (tüm sayfalarda ortak)
+    const cikisBtn = document.getElementById("cikis-btn");
+    if (cikisBtn) {
+        cikisBtn.addEventListener("click", async () => {
+            try {
+                await fetch("/api/cikis", { method: "POST" });
+            } finally {
+                window.location.href = "/";
+            }
+        });
+    }
+
+    // Giriş / Kaydol sayfası işlevleri
+    const girisForm = document.getElementById("giris-form");
+    const kaydolForm = document.getElementById("kaydol-form");
+    const authMesaj = document.getElementById("auth-mesaj");
+
+    const authMesajGoster = (metin, tur) => {
+        if (!authMesaj) return;
+        authMesaj.textContent = metin;
+        authMesaj.className = `form-message ${tur}`;
+        authMesaj.hidden = false;
+    };
+
+    if (girisForm) {
+        girisForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const kullanici_adi = document.getElementById("giris-kullanici").value.trim();
+            const sifre = document.getElementById("giris-sifre").value;
+
+            try {
+                const yanit = await fetch("/api/giris", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ kullanici_adi, sifre }),
+                });
+                const sonuc = await yanit.json();
+                if (!yanit.ok) {
+                    authMesajGoster(sonuc.hata || "Giriş yapılamadı.", "error");
+                    return;
+                }
+                window.location.href = "/";
+            } catch {
+                authMesajGoster("Sunucuya bağlanırken bir hata oluştu.", "error");
+            }
+        });
+    }
+
+    if (kaydolForm) {
+        kaydolForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const kullanici_adi = document.getElementById("kaydol-kullanici").value.trim();
+            const sifre = document.getElementById("kaydol-sifre").value;
+
+            try {
+                const yanit = await fetch("/api/kaydol", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ kullanici_adi, sifre }),
+                });
+                const sonuc = await yanit.json();
+                if (!yanit.ok) {
+                    authMesajGoster(sonuc.hata || "Hesap oluşturulamadı.", "error");
+                    return;
+                }
+                window.location.href = "/";
+            } catch {
+                authMesajGoster("Sunucuya bağlanırken bir hata oluştu.", "error");
+            }
+        });
+    }
+
     const kartListesi = document.getElementById("kart-listesi");
     const aramaKutusu = document.getElementById("arama-kutusu");
     const temizleBtn = document.getElementById("temizle-btn");

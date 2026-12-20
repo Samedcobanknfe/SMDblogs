@@ -22,21 +22,29 @@
                 <a href="{{ url_for('ekle') }}" {% if request.endpoint == 'ekle' %}class="active" aria-current="page"{% endif %}>Ekle</a>
                 <a href="{{ url_for('hakkinda') }}" {% if request.endpoint == 'hakkinda' %}class="active" aria-current="page"{% endif %}>Hakkında</a>
             </nav>
-            <button
-                type="button"
-                id="tema-btn"
-                class="theme-switch"
-                role="switch"
-                aria-checked="false"
-                aria-label="Karanlık temayı aç veya kapat"
-                title="Aydınlık / Karanlık Tema"
-            >
-                <span class="theme-switch-track" aria-hidden="true">
-                    <span class="theme-switch-icon">☀</span>
-                    <span class="theme-switch-icon">☾</span>
-                    <span class="theme-switch-thumb"></span>
-                </span>
-            </button>
+            <div class="header-actions">
+                <button
+                    type="button"
+                    id="tema-btn"
+                    class="theme-switch"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Karanlık temayı aç veya kapat"
+                    title="Aydınlık / Karanlık Tema"
+                >
+                    <span class="theme-switch-track" aria-hidden="true">
+                        <span class="theme-switch-icon">☀</span>
+                        <span class="theme-switch-icon">☾</span>
+                        <span class="theme-switch-thumb"></span>
+                    </span>
+                </button>
+                {% if aktif_kullanici %}
+                    <span class="user-pill">{{ aktif_kullanici.kullanici_adi }}</span>
+                    <button type="button" id="cikis-btn" class="auth-link auth-btn">Çıkış</button>
+                {% else %}
+                    <a href="{{ url_for('giris') }}" class="auth-link">Giriş Yap / Kaydol</a>
+                {% endif %}
+            </div>
         </div>
     </header>
 

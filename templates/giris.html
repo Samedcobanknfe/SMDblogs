@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Giriş Yap / Kaydol | Kare &amp; Sahne{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <h1>Hesabınız</h1>
+    <p class="section-desc">
+        Film ve dizi önerisi eklemek, kendi gönderilerinizi takip etmek ve yönetmek için giriş yapabilir veya ücretsiz hesap oluşturabilirsiniz.
+    </p>
+
+    <div id="auth-mesaj" class="form-message" role="status" aria-live="polite" hidden></div>
+
+    <div class="auth-grid">
+        <form id="giris-form" class="entry-form" novalidate>
+            <h2>Giriş Yap</h2>
+            <div class="form-group">
+                <label for="giris-kullanici">Kullanıcı Adı</label>
+                <input
+                    type="text"
+                    id="giris-kullanici"
+                    name="kullanici_adi"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+            <div class="form-group">
+                <label for="giris-sifre">Şifre</label>
+                <input
+                    type="password"
+                    id="giris-sifre"
+                    name="sifre"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+            <button type="submit" class="btn btn-primary">Giriş Yap</button>
+        </form>
+
+        <form id="kaydol-form" class="entry-form" novalidate>
+            <h2>Kaydol</h2>
+            <div class="form-group">
+                <label for="kaydol-kullanici">Kullanıcı Adı</label>
+                <input
+                    type="text"
+                    id="kaydol-kullanici"
+                    name="kullanici_adi"
+                    placeholder="En az 3 karakter"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+            <div class="form-group">
+                <label for="kaydol-sifre">Şifre</label>
+                <input
+                    type="password"
+                    id="kaydol-sifre"
+                    name="sifre"
+                    placeholder="En az 4 karakter"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+            <button type="submit" class="btn btn-secondary">Hesap Oluştur</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

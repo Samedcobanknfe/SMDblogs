@@ -643,6 +643,54 @@ textarea:focus-visible {
     overflow-wrap: anywhere;
 }
 
+.card-author {
+    margin: auto 0 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.auth-notice {
+    background-color: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.auth-notice p {
+    margin: 0;
+    font-weight: 500;
+}
+
+.pending-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.status-badge-pending {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background-color: var(--badge-imdb-bg);
+    color: var(--badge-imdb-text);
+    border: 1px solid var(--badge-imdb-border);
+    white-space: nowrap;
+}
+
 /* Ekle Formu */
 .form-section {
     max-width: 640px;

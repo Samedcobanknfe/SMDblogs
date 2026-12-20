@@ -6,8 +6,15 @@
 <section class="page-section form-section">
     <h1>Yeni Yorum Ekle</h1>
     <p class="section-desc">
-        İzlediğiniz bir film veya dizi hakkındaki düşüncelerinizi veritabanına kaydedin.
+        İzlediğiniz bir film veya dizi hakkındaki düşüncelerinizi gönderin. Normal kullanıcıların gönderileri yönetici onayından sonra herkesin görebileceği İçerikler listesine eklenir.
     </p>
+
+    {% if not aktif_kullanici %}
+    <div class="auth-notice">
+        <p>Yeni yorum eklemek ve gönderilerinizi takip etmek için lütfen giriş yapın.</p>
+        <a href="{{ url_for('giris') }}" class="btn btn-primary">Giriş Yap / Kaydol</a>
+    </div>
+    {% endif %}
 
     <div id="form-mesaj" class="form-message" role="status" aria-live="polite" hidden></div>
 
@@ -112,6 +119,19 @@
             <a href="{{ url_for('icerikler') }}" class="btn btn-secondary">İçeriklere Dön</a>
         </div>
     </form>
+
+    {% if aktif_kullanici %}
+    <section class="manage-section" aria-labelledby="bekleyen-baslik">
+        <h2 id="bekleyen-baslik">Onay Bekleyen Gönderilerim</h2>
+        <p class="section-desc">
+            Bu bölümde yalnızca sizin gönderdiğiniz ve yönetici onayı bekleyen içerikler görünür.
+        </p>
+        <p id="bekleyen-sayaci" class="result-counter" aria-live="polite">
+            Yükleniyor...
+        </p>
+        <ul id="bekleyenlerim-listesi" class="manage-list"></ul>
+    </section>
+    {% endif %}
 
     <section class="manage-section" aria-labelledby="yonetim-baslik">
         <h2 id="yonetim-baslik">Kayıtlı İçerikleri Sil</h2>

@@ -187,11 +187,11 @@ def api_ben():
 
 @app.route("/api/icerikler", methods=["GET"])
 def api_icerikleri_listele():
-    """Tüm içerik kayıtlarını JSON listesi olarak döndürür."""
+    """Tüm onaylı içerik kayıtlarını JSON listesi olarak döndürür."""
     conn = get_db_connection()
     try:
         rows = conn.execute(
-            "SELECT id, baslik, aciklama, bilgi, kapak, olusturma FROM icerik ORDER BY id DESC"
+            "SELECT id, baslik, aciklama, bilgi, kapak, COALESCE(ekleyen, 'Arşiv') AS ekleyen, olusturma FROM icerik ORDER BY id DESC"
         ).fetchall()
         sonuc = [dict(row) for row in rows]
         return jsonify(sonuc), 200
@@ -199,9 +199,34 @@ def api_icerikleri_listele():
         conn.close()
 
 
+@app.route("/api/bekleyenlerim", methods=["GET"])
+def api_bekleyenlerim():
+    """Sadece oturum açmış kullanıcının kendi onay bekleyen gönderilerini döndürür."""
+    kullanici_adi = session.get("kullanici_adi")
+    if not kullanici_adi:
+        return jsonify({"hata": "Bu listeyi görmek için giriş yapmalısınız."}), 401
+
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(
+            "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen, olusturma FROM onay_bekleyen WHERE ekleyen = ? ORDER BY id DESC",
+            (kullanici_adi,),
+        ).fetchall()
+        return jsonify([dict(row) for row in rows]), 200
+    finally:
+        conn.close()
+
+
 @app.route("/api/icerikler", methods=["POST"])
 def api_icerik_ekle():
-    """Yeni bir içerik kaydı oluşturur. Başlık/açıklama eksikse 400, saatlik sınır aşılırsa 429 döndürür."""
+    """Yeni bir içerik kaydı oluşturur. Normal kullanıcılar onay kuyruğuna, yöneticiler doğrudan arşive ekler."""
+    kullanici_adi = session.get("kullanici_adi")
+    rol = session.get("rol")
+    if not kullanici_adi:
+        return jsonify(
+            {"hata": "İçerik eklemek için önce sağ üstten giriş yapmalısınız."}
+        ), 401
+
     istemci_ip = request.remote_addr or "local"
     simdi = time.time()
     son_bir_saat = [
@@ -237,22 +262,43 @@ def api_icerik_ekle():
             "SELECT id FROM icerik WHERE LOWER(TRIM(baslik)) = LOWER(?)",
             (baslik,),
         ).fetchone()
-        if mevcut_kayit:
+        mevcut_bekleyen = conn.execute(
+            "SELECT id FROM onay_bekleyen WHERE LOWER(TRIM(baslik)) = LOWER(?)",
+            (baslik,),
+        ).fetchone()
+        if mevcut_kayit or mevcut_bekleyen:
             return jsonify(
-                {"hata": "Bu başlıkta bir yapım arşivde zaten mevcut."}
+                {"hata": "Bu başlıkta bir yapım zaten arşivde veya onay kuyruğunda mevcut."}
             ), 409
 
+        if rol == "yonetici":
+            cur = conn.execute(
+                "INSERT INTO icerik (baslik, aciklama, bilgi, kapak, ekleyen) VALUES (?, ?, ?, ?, ?)",
+                (baslik, aciklama, bilgi, kapak, kullanici_adi),
+            )
+            conn.commit()
+            ekleme_gecmisi[istemci_ip].append(simdi)
+            yeni_kayit = conn.execute(
+                "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen, olusturma FROM icerik WHERE id = ?",
+                (cur.lastrowid,),
+            ).fetchone()
+            yanit_veri = dict(yeni_kayit)
+            yanit_veri["durum"] = "onayli"
+            return jsonify(yanit_veri), 201
+
         cur = conn.execute(
-            "INSERT INTO icerik (baslik, aciklama, bilgi, kapak) VALUES (?, ?, ?, ?)",
-            (baslik, aciklama, bilgi, kapak),
+            "INSERT INTO onay_bekleyen (baslik, aciklama, bilgi, kapak, ekleyen) VALUES (?, ?, ?, ?, ?)",
+            (baslik, aciklama, bilgi, kapak, kullanici_adi),
         )
         conn.commit()
         ekleme_gecmisi[istemci_ip].append(simdi)
-        yeni_kayit = conn.execute(
-            "SELECT id, baslik, aciklama, bilgi, kapak, olusturma FROM icerik WHERE id = ?",
+        yeni_bekleyen = conn.execute(
+            "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen, olusturma FROM onay_bekleyen WHERE id = ?",
             (cur.lastrowid,),
         ).fetchone()
-        return jsonify(dict(yeni_kayit)), 201
+        yanit_veri = dict(yeni_bekleyen)
+        yanit_veri["durum"] = "onay_bekliyor"
+        return jsonify(yanit_veri), 201
     finally:
         conn.close()
 

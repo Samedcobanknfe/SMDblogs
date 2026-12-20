@@ -232,6 +232,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     kart.appendChild(aciklamaEl);
                 }
 
+                const ekleyenEl = document.createElement("p");
+                ekleyenEl.className = "card-author";
+                ekleyenEl.textContent = `Ekleyen: ${icerik.ekleyen || "Arşiv"}`;
+                kart.appendChild(ekleyenEl);
+
                 kartListesi.appendChild(kart);
             });
 
@@ -320,6 +325,64 @@ document.addEventListener("DOMContentLoaded", () => {
             filtreleVeGoster();
             aramaKutusu.focus();
         });
+    }
+
+    // Ekle sayfası — Onay Bekleyen Gönderilerim listesi
+    const bekleyenListesi = document.getElementById("bekleyenlerim-listesi");
+    const bekleyenSayaci = document.getElementById("bekleyen-sayaci");
+    let bekleyenKayitlar = [];
+
+    const bekleyenListesiniCiz = () => {
+        if (!bekleyenListesi || !bekleyenSayaci) return;
+        bekleyenListesi.innerHTML = "";
+
+        bekleyenKayitlar.forEach((icerik) => {
+            const li = document.createElement("li");
+            li.className = "manage-item";
+
+            const satir = document.createElement("div");
+            satir.className = "pending-item-row";
+
+            const bilgiWrap = document.createElement("span");
+            bilgiWrap.className = "manage-item-info";
+
+            const baslikStrong = document.createElement("strong");
+            baslikStrong.textContent = icerik.baslik;
+            bilgiWrap.appendChild(baslikStrong);
+
+            if (icerik.bilgi) {
+                const detaySpan = document.createElement("span");
+                detaySpan.className = "manage-item-meta";
+                detaySpan.textContent = icerik.bilgi;
+                bilgiWrap.appendChild(detaySpan);
+            }
+
+            const durumRozet = document.createElement("span");
+            durumRozet.className = "status-badge-pending";
+            durumRozet.textContent = "Onay Bekliyor";
+
+            satir.appendChild(bilgiWrap);
+            satir.appendChild(durumRozet);
+            li.appendChild(satir);
+            bekleyenListesi.appendChild(li);
+        });
+
+        bekleyenSayaci.textContent =
+            bekleyenKayitlar.length > 0
+                ? `${bekleyenKayitlar.length} gönderi onay bekliyor`
+                : "Şu anda onay bekleyen gönderiniz yok.";
+    };
+
+    if (bekleyenListesi && bekleyenSayaci) {
+        fetch("/api/bekleyenlerim")
+            .then((r) => (r.ok ? r.json() : []))
+            .then((veriler) => {
+                bekleyenKayitlar = veriler;
+                bekleyenListesiniCiz();
+            })
+            .catch(() => {
+                bekleyenSayaci.textContent = "Onay bekleyenler yüklenemedi.";
+            });
     }
 
     // Ekle sayfası işlevleri
@@ -559,14 +622,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 ekleForm.reset();
-                if (yonetimListesi) {
-                    yonetimKayitlari.unshift(sonuc);
-                    yonetimListesiniCiz();
+                if (sonuc.durum === "onay_bekliyor") {
+                    if (bekleyenListesi) {
+                        bekleyenKayitlar.unshift(sonuc);
+                        bekleyenListesiniCiz();
+                    }
+                    mesajGoster(
+                        `"${sonuc.baslik}" alındı ve yönetici onayına gönderildi. Onaylanana kadar sadece sizin ekranınızda "Onay Bekliyor" olarak görünür.`,
+                        "success"
+                    );
+                } else {
+                    if (yonetimListesi) {
+                        yonetimKayitlari.unshift(sonuc);
+                        yonetimListesiniCiz();
+                    }
+                    mesajGoster(
+                        `"${sonuc.baslik}" doğrudan arşive eklendi! İçerikler sayfasından görüntüleyebilirsiniz.`,
+                        "success"
+                    );
                 }
-                mesajGoster(
-                    `"${sonuc.baslik}" başarıyla kaydedildi! İçerikler sayfasından görüntüleyebilirsiniz.`,
-                    "success"
-                );
             } catch {
                 mesajGoster("Sunucuya bağlanırken bir hata oluştu.", "error");
             }

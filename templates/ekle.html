@@ -121,22 +121,47 @@
     </form>
 
     {% if aktif_kullanici %}
-    <section class="manage-section" aria-labelledby="bekleyen-baslik">
+    <section
+        class="manage-section"
+        aria-labelledby="bekleyen-baslik"
+        data-kullanici="{{ aktif_kullanici.kullanici_adi }}"
+        data-rol="{{ aktif_kullanici.rol }}"
+    >
         <h2 id="bekleyen-baslik">Onay Bekleyen Gönderilerim</h2>
         <p class="section-desc">
-            Bu bölümde yalnızca sizin gönderdiğiniz ve yönetici onayı bekleyen içerikler görünür.
+            Bu bölümde yalnızca sizin gönderdiğiniz ve yönetici onayı bekleyen içerikler görünür. Dilerseniz seçerek iptal edebilirsiniz.
         </p>
-        <p id="bekleyen-sayaci" class="result-counter" aria-live="polite">
-            Yükleniyor...
-        </p>
+        <div class="list-toolbar">
+            <p id="bekleyen-sayaci" class="result-counter" aria-live="polite">
+                Yükleniyor...
+            </p>
+            <button type="button" id="bekleyen-sil-btn" class="btn btn-danger" disabled>
+                Seçilenleri İptal Et (0)
+            </button>
+        </div>
         <ul id="bekleyenlerim-listesi" class="manage-list"></ul>
     </section>
-    {% endif %}
 
-    <section class="manage-section" aria-labelledby="yonetim-baslik">
-        <h2 id="yonetim-baslik">Kayıtlı İçerikleri Sil</h2>
+    <section
+        class="manage-section"
+        id="kullanici-yonetim-bolumu"
+        aria-labelledby="yonetim-baslik"
+        data-kullanici="{{ aktif_kullanici.kullanici_adi }}"
+        data-rol="{{ aktif_kullanici.rol }}"
+    >
+        <h2 id="yonetim-baslik">
+            {% if aktif_kullanici.rol == 'yonetici' %}
+                Kayıtlı İçerikleri Sil (Yönetici)
+            {% else %}
+                Eklediğim Onaylı İçerikleri Sil
+            {% endif %}
+        </h2>
         <p class="section-desc">
-            Kaldırmak istediğiniz film veya dizileri arayıp seçerek toplu olarak silebilirsiniz.
+            {% if aktif_kullanici.rol == 'yonetici' %}
+                Yönetici olarak tüm kayıtlı içerikleri arayıp seçerek silebilirsiniz.
+            {% else %}
+                Bu bölümde yalnızca sizin eklediğiniz ve onaylanmış içerikler listelenir; dilediklerinizi seçerek silebilirsiniz.
+            {% endif %}
         </p>
         <div class="form-group manage-search">
             <label for="yonetim-arama">Kayıtlı içeriklerde ara</label>
@@ -158,5 +183,6 @@
         </div>
         <ul id="yonetim-listesi" class="manage-list"></ul>
     </section>
+    {% endif %}
 </section>
 {% endblock %}

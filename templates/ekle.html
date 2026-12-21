@@ -11,11 +11,10 @@
 
     {% if not aktif_kullanici %}
     <div class="auth-notice">
-        <p>Yeni yorum eklemek ve gönderilerinizi takip etmek için lütfen giriş yapın.</p>
+        <p>Yeni film veya dizi yorumu eklemek için hesap oluşturmanız veya giriş yapmanız gerekir.</p>
         <a href="{{ url_for('giris') }}" class="btn btn-primary">Giriş Yap / Kaydol</a>
     </div>
-    {% endif %}
-
+    {% else %}
     <div id="form-mesaj" class="form-message" role="status" aria-live="polite" hidden></div>
 
     <form id="ekle-form" class="entry-form" novalidate>
@@ -120,7 +119,6 @@
         </div>
     </form>
 
-    {% if aktif_kullanici %}
     <section
         class="manage-section"
         aria-labelledby="bekleyen-baslik"

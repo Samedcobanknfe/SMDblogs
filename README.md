@@ -1,20 +1,22 @@
 # SMDblogs — Film ve Dizi Yorumları Blogu
 
-Kişisel film ve dizi değerlendirmelerini spoiler'sız bir şekilde paylaşan, SQLite veritabanı ve Flask API destekli dinamik web sitesi.
+Kişisel film ve dizi değerlendirmelerini spoiler'sız bir şekilde paylaşan, SQLite veritabanı, Flask API, kullanıcı oturumları ve yönetici onay kuyruğu destekli dinamik web sitesi.
 
 **Hedef Kitle:** Ne izleyeceğine karar vermekte zorlanan, spoiler'sız ve samimi film/dizi değerlendirmeleri arayan sinema ve dizi meraklıları.
+
+**GitHub Repository:** https://github.com/Samedcobanknfe/SMDblogs
 
 ## Proje Yapısı
 
 ```text
 SMDblog/
-├── app.py              # Flask uygulaması ve API uçları (Faz 2'de eklenecek)
+├── app.py              # Flask uygulaması, oturum yönetimi ve REST API uçları
 ├── schema.sql          # SQLite veritabanı tablo şeması
-├── seed.py             # Veritabanını oluşturan ve örnek verileri yükleyen betik
+├── seed.py             # Veritabanı kurulumu, migration, --aktar ve --admin-olustur
 ├── requirements.txt    # Python bağımlılıkları
-├── data/               # SQLite veritabanı dosyası (seed.py ile üretilir)
-├── templates/          # HTML şablonları
-├── static/             # CSS (style.css) ve JavaScript (script.js) dosyaları
+├── data/               # baslangic.json (repoda) ve site.db (seed.py ile üretilir)
+├── templates/          # base, index, icerikler, ekle, hakkinda, giris, yonetici HTML şablonları
+├── static/             # style.css, script.js ve posters/ kapak görselleri
 ├── screenshots/        # Test ve rapor ekran görüntüleri
 ├── README.md
 ├── AI_NOTLARI.md
@@ -23,7 +25,7 @@ SMDblog/
 
 ## Kurulum ve Çalıştırma
 
-> **Not:** `data/site.db` veritabanı dosyası repoda tutulmaz; aşağıdaki `seed.py` adımı ile sıfırdan üretilir.
+> **Not:** `data/site.db` veritabanı dosyası repoda tutulmaz; `data/baslangic.json` dosyasından `seed.py` ile sıfırdan üretilir.
 
 1. Sanal ortam oluşturun ve etkinleştirin (Windows PowerShell):
    ```powershell
@@ -38,17 +40,38 @@ SMDblog/
    ```powershell
    py seed.py
    ```
-   *(Geliştirici notu: Yerel veritabanındaki güncel kayıtları başlangıç arşivine aktarmak için `py seed.py --aktar` komutu kullanılır.)*
-4. Uygulamayı başlatın:
+   *(Geliştirici notu: Yerel veritabanındaki güncel onaylı kayıtları başlangıç arşivine aktarmak için `py seed.py --aktar` komutu kullanılır.)*
+4. **Yönetici (Admin) Hesabı Oluşturma:**
+   Güvenlik gereği repoda sabit yönetici şifresi veya `.env` dosyası tutulmaz. Yönetici hesabını kendi yerel ortamınızda oluşturmak için:
+   ```powershell
+   py seed.py --admin-olustur
+   ```
+   Komut çalıştırıldığında terminal sizden yönetici kullanıcı adını ve gizli şifresini ister; şifre `werkzeug.security` ile hash'lenerek SQLite `kullanici` tablosuna `yonetici` rolüyle kaydedilir.
+5. Uygulamayı başlatın:
    ```powershell
    py app.py
    ```
+   Tarayıcıdan `http://127.0.0.1:5000` adresini açabilirsiniz.
+
+## Kullanıcı Rolleri ve Akış
+
+* **Ziyaretçi (Giriş Yapmamış):** Ana Sayfa, İçerikler (arama ve format/tür/IMDb filtreleme) ve Hakkında sayfalarını gezebilir; yeni içerik ekleyemez.
+* **Kayıtlı Kullanıcı (`kullanici`):** Sağ üstteki **Giriş Yap / Kaydol** sayfasından hesap açabilir. Gönderdiği içerikler **`onay_bekleyen`** tablosuna düşer ve onaylanana kadar sadece kendi ekranında **Onay Bekliyor** etiketiyle görünür. Kendi bekleyen veya onaylı kayıtlarını silebilir.
+* **Yönetici (`yonetici`):** Sağ üstte açılan **Yönetici** panelinden (`/yonetici`) tüm onay bekleyen gönderileri onaylayıp ana arşive taşıyabilir, reddedebilir veya arşivdeki tüm kayıtları yönetebilir/silebilir.
 
 ## Veritabanı Şeması
 
-`icerik` tablosu:
-- `id`: `INTEGER PRIMARY KEY AUTOINCREMENT`
-- `baslik`: `TEXT NOT NULL` (Film veya dizi adı)
-- `aciklama`: `TEXT NOT NULL` (Kısa yorum / inceleme)
-- `bilgi`: `TEXT` (Tür · Format · Puan)
-- `olusturma`: `TEXT DEFAULT CURRENT_TIMESTAMP`
+* **`icerik`**: `id`, `baslik` (`NOT NULL`), `aciklama` (`NOT NULL`), `bilgi`, `kapak`, `ekleyen` (`DEFAULT 'Arşiv'`), `olusturma`
+* **`kullanici`**: `id`, `kullanici_adi` (`UNIQUE NOT NULL`), `sifre_hash` (`NOT NULL`), `rol` (`DEFAULT 'kullanici'`), `olusturma`
+* **`onay_bekleyen`**: `id`, `baslik` (`NOT NULL`), `aciklama` (`NOT NULL`), `bilgi`, `kapak`, `ekleyen` (`NOT NULL`), `olusturma`
+
+## API Uçları
+
+* `GET /api/icerikler` — Onaylı tüm içerikleri JSON olarak döndürür.
+* `POST /api/icerikler` — Giriş yapmış kullanıcıdan yeni içerik alır (boş başlık/açıklamada `400`, girişsiz `401`, saatte 10 sınırında `429`, tekrar başlıkta `409`). Normal kullanıcı gönderileri `onay_bekleyen`, yönetici gönderileri doğrudan `icerik` tablosuna eklenir.
+* `GET /api/bekleyenlerim` — Sadece giriş yapmış kullanıcının kendi onay bekleyen gönderilerini döndürür.
+* `POST /api/bekleyenlerim/sil` — Kullanıcının kendi onay bekleyen gönderilerini iptal etmesini sağlar.
+* `POST /api/icerikler/sil` — Yönetici tüm kayıtları, normal kullanıcı yalnızca kendi eklediği kayıtları silebilir (`403` yetki korumalı).
+* `GET /api/dogrula?baslik=...&tur=oto|film|dizi` — TVMaze, Wikipedia ve Wikidata açık API'leri üzerinden yapım varlığını, özetini, sezon/süre ve afiş bilgisini getirir.
+* `POST /api/kaydol`, `POST /api/giris`, `POST /api/cikis`, `GET /api/ben` — Hash'li parola ve Flask `session` tabanlı kimlik doğrulama uçları.
+* `GET /api/admin/bekleyenler`, `POST /api/admin/onayla/<id>`, `POST /api/admin/reddet/<id>` — Sadece yönetici rolüne açık (`403` korumalı) onay kuyruğu uçları.

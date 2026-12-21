@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Yönetici Paneli | Kare &amp; Sahne{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <h1>Yönetici Paneli</h1>
+
+    {% if not yetkili %}
+    <div class="auth-notice">
+        <p>Bu sayfaya yalnızca yönetici yetkisine sahip hesaplar erişebilir.</p>
+        <a href="{{ url_for('giris') }}" class="btn btn-primary">Giriş Yap</a>
+    </div>
+    {% else %}
+    <p class="section-desc">
+        Kullanıcıların gönderdiği onay bekleyen içerikleri inceleyebilir, onaylayıp ana arşive taşıyabilir veya tüm kayıtları yönetebilirsiniz.
+    </p>
+
+    <div id="admin-mesaj" class="form-message" role="status" aria-live="polite" hidden></div>
+
+    <section class="manage-section" aria-labelledby="admin-bekleyen-baslik">
+        <h2 id="admin-bekleyen-baslik">Onay Bekleyen Gönderiler</h2>
+        <p id="admin-bekleyen-sayaci" class="result-counter" aria-live="polite">
+            Yükleniyor...
+        </p>
+        <div id="admin-bekleyen-listesi" class="admin-pending-list"></div>
+    </section>
+
+    <section
+        class="manage-section"
+        id="kullanici-yonetim-bolumu"
+        aria-labelledby="yonetim-baslik"
+        data-kullanici="{{ aktif_kullanici.kullanici_adi }}"
+        data-rol="{{ aktif_kullanici.rol }}"
+    >
+        <h2 id="yonetim-baslik">Tüm Kayıtlı İçerikleri Yönet / Sil</h2>
+        <p class="section-desc">
+            Arşivdeki onaylı tüm film ve dizileri arayıp seçerek kalıcı olarak silebilirsiniz.
+        </p>
+        <div class="form-group manage-search">
+            <label for="yonetim-arama">Kayıtlı içeriklerde ara</label>
+            <input
+                type="search"
+                id="yonetim-arama"
+                name="yonetim_arama"
+                placeholder="Örn: Dark, Inception..."
+                autocomplete="off"
+            >
+        </div>
+        <div class="list-toolbar">
+            <p id="yonetim-sayaci" class="result-counter" aria-live="polite">
+                Yükleniyor...
+            </p>
+            <button type="button" id="secilenleri-sil-btn" class="btn btn-danger" disabled>
+                Seçilenleri Sil (0)
+            </button>
+        </div>
+        <ul id="yonetim-listesi" class="manage-list"></ul>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}

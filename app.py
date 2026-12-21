@@ -95,6 +95,14 @@ def giris():
     return render_template("giris.html")
 
 
+@app.route("/yonetici")
+def yonetici():
+    """Sadece yönetici rolüne sahip kullanıcıların erişebildiği yönetim paneli."""
+    if session.get("rol") != "yonetici":
+        return render_template("yonetici.html", yetkili=False), 403
+    return render_template("yonetici.html", yetkili=True), 200
+
+
 # --- Kimlik Doğrulama (Oturum) API Uçları ---
 
 
@@ -557,6 +565,89 @@ def api_icerikleri_sil():
                 {"hata": "Sadece kendi eklediğiniz içerikleri silebilirsiniz."}
             ), 403
         return jsonify({"silinen": cur.rowcount}), 200
+    finally:
+        conn.close()
+
+
+# --- Yönetici Paneli API Uçları ---
+
+
+def _yonetici_mi():
+    return session.get("rol") == "yonetici"
+
+
+@app.route("/api/admin/bekleyenler", methods=["GET"])
+def api_admin_bekleyenler():
+    """Tüm kullanıcıların onay bekleyen gönderilerini listeler (sadece yönetici)."""
+    if not _yonetici_mi():
+        return jsonify({"hata": "Bu işlem için yönetici yetkisi gerekir."}), 403
+
+    conn = get_db_connection()
+    try:
+        rows = conn.execute(
+            "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen, olusturma FROM onay_bekleyen ORDER BY id DESC"
+        ).fetchall()
+        return jsonify([dict(row) for row in rows]), 200
+    finally:
+        conn.close()
+
+
+@app.route("/api/admin/onayla/<int:bekleyen_id>", methods=["POST"])
+def api_admin_onayla(bekleyen_id):
+    """Onay bekleyen bir kaydı tek transaction içinde ana icerik tablosuna taşır."""
+    if not _yonetici_mi():
+        return jsonify({"hata": "Bu işlem için yönetici yetkisi gerekir."}), 403
+
+    conn = get_db_connection()
+    try:
+        kayit = conn.execute(
+            "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen FROM onay_bekleyen WHERE id = ?",
+            (bekleyen_id,),
+        ).fetchone()
+        if not kayit:
+            return jsonify({"hata": "Onay bekleyen kayıt bulunamadı."}), 404
+
+        cur = conn.execute(
+            "INSERT INTO icerik (baslik, aciklama, bilgi, kapak, ekleyen) VALUES (?, ?, ?, ?, ?)",
+            (
+                kayit["baslik"],
+                kayit["aciklama"],
+                kayit["bilgi"],
+                kayit["kapak"],
+                kayit["ekleyen"],
+            ),
+        )
+        conn.execute("DELETE FROM onay_bekleyen WHERE id = ?", (bekleyen_id,))
+        conn.commit()
+
+        onaylanan = conn.execute(
+            "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen, olusturma FROM icerik WHERE id = ?",
+            (cur.lastrowid,),
+        ).fetchone()
+        return jsonify(dict(onaylanan)), 200
+    except Exception:
+        conn.rollback()
+        return jsonify({"hata": "Onaylama sırasında bir hata oluştu."}), 500
+    finally:
+        conn.close()
+
+
+@app.route("/api/admin/reddet/<int:bekleyen_id>", methods=["POST"])
+def api_admin_reddet(bekleyen_id):
+    """Onay bekleyen bir kaydı reddederek onay kuyruğundan siler."""
+    if not _yonetici_mi():
+        return jsonify({"hata": "Bu işlem için yönetici yetkisi gerekir."}), 403
+
+    conn = get_db_connection()
+    try:
+        cur = conn.execute(
+            "DELETE FROM onay_bekleyen WHERE id = ?",
+            (bekleyen_id,),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            return jsonify({"hata": "Onay bekleyen kayıt bulunamadı."}), 404
+        return jsonify({"reddedilen_id": bekleyen_id}), 200
     finally:
         conn.close()
 

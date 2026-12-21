@@ -39,6 +39,9 @@
                     </span>
                 </button>
                 {% if aktif_kullanici %}
+                    {% if aktif_kullanici.rol == 'yonetici' %}
+                        <a href="{{ url_for('yonetici') }}" class="auth-link">Yönetici</a>
+                    {% endif %}
                     <span class="user-pill">{{ aktif_kullanici.kullanici_adi }}</span>
                     <button type="button" id="cikis-btn" class="auth-link auth-btn">Çıkış</button>
                 {% else %}

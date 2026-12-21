@@ -327,6 +327,130 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Yönetici Paneli — Onay Bekleyen Gönderileri Yönetme
+    const adminBekleyenListesi = document.getElementById("admin-bekleyen-listesi");
+    const adminBekleyenSayaci = document.getElementById("admin-bekleyen-sayaci");
+    const adminMesaj = document.getElementById("admin-mesaj");
+
+    const adminMesajGoster = (metin, tur) => {
+        if (!adminMesaj) return;
+        adminMesaj.textContent = metin;
+        adminMesaj.className = `form-message ${tur}`;
+        adminMesaj.hidden = false;
+    };
+
+    if (adminBekleyenListesi && adminBekleyenSayaci) {
+        let adminBekleyenler = [];
+
+        const adminBekleyenleriCiz = () => {
+            adminBekleyenListesi.innerHTML = "";
+            adminBekleyenSayaci.textContent =
+                adminBekleyenler.length > 0
+                    ? `${adminBekleyenler.length} gönderi onayınızı bekliyor`
+                    : "Şu anda onay bekleyen gönderi yok.";
+
+            adminBekleyenler.forEach((kayit) => {
+                const kart = document.createElement("article");
+                kart.className = "admin-pending-card";
+
+                const ust = document.createElement("div");
+                ust.className = "admin-pending-header";
+                const baslik = document.createElement("h3");
+                baslik.textContent = kayit.baslik;
+                const ekleyen = document.createElement("span");
+                ekleyen.className = "status-badge-pending";
+                ekleyen.textContent = `Ekleyen: ${kayit.ekleyen}`;
+                ust.appendChild(baslik);
+                ust.appendChild(ekleyen);
+                kart.appendChild(ust);
+
+                if (kayit.bilgi) {
+                    const bilgi = document.createElement("span");
+                    bilgi.className = "manage-item-meta";
+                    bilgi.textContent = kayit.bilgi;
+                    kart.appendChild(bilgi);
+                }
+
+                const aciklama = document.createElement("p");
+                aciklama.className = "admin-pending-desc";
+                aciklama.textContent = kayit.aciklama;
+                kart.appendChild(aciklama);
+
+                const aksiyonlar = document.createElement("div");
+                aksiyonlar.className = "admin-actions";
+
+                const onaylaBtn = document.createElement("button");
+                onaylaBtn.type = "button";
+                onaylaBtn.className = "btn btn-success";
+                onaylaBtn.textContent = "Onayla";
+                onaylaBtn.addEventListener("click", async () => {
+                    try {
+                        const r = await fetch(`/api/admin/onayla/${kayit.id}`, {
+                            method: "POST",
+                        });
+                        const sonuc = await r.json();
+                        if (!r.ok) {
+                            adminMesajGoster(sonuc.hata || "Onaylama başarısız.", "error");
+                            return;
+                        }
+                        adminBekleyenler = adminBekleyenler.filter((x) => x.id !== kayit.id);
+                        adminBekleyenleriCiz();
+                        if (yonetimListesi) {
+                            yonetimKayitlari.unshift(sonuc);
+                            yonetimListesiniCiz();
+                        }
+                        adminMesajGoster(
+                            `"${sonuc.baslik}" onaylandı ve ana arşive eklendi.`,
+                            "success"
+                        );
+                    } catch {
+                        adminMesajGoster("Sunucuya bağlanırken hata oluştu.", "error");
+                    }
+                });
+
+                const reddetBtn = document.createElement("button");
+                reddetBtn.type = "button";
+                reddetBtn.className = "btn btn-danger";
+                reddetBtn.textContent = "Reddet";
+                reddetBtn.addEventListener("click", async () => {
+                    if (!window.confirm(`"${kayit.baslik}" gönderisini reddedip silmek istiyor musunuz?`)) {
+                        return;
+                    }
+                    try {
+                        const r = await fetch(`/api/admin/reddet/${kayit.id}`, {
+                            method: "POST",
+                        });
+                        const sonuc = await r.json();
+                        if (!r.ok) {
+                            adminMesajGoster(sonuc.hata || "Reddetme başarısız.", "error");
+                            return;
+                        }
+                        adminBekleyenler = adminBekleyenler.filter((x) => x.id !== kayit.id);
+                        adminBekleyenleriCiz();
+                        adminMesajGoster(`"${kayit.baslik}" reddedildi ve silindi.`, "success");
+                    } catch {
+                        adminMesajGoster("Sunucuya bağlanırken hata oluştu.", "error");
+                    }
+                });
+
+                aksiyonlar.appendChild(onaylaBtn);
+                aksiyonlar.appendChild(reddetBtn);
+                kart.appendChild(aksiyonlar);
+                adminBekleyenListesi.appendChild(kart);
+            });
+        };
+
+        fetch("/api/admin/bekleyenler")
+            .then((r) => (r.ok ? r.json() : []))
+            .then((veriler) => {
+                adminBekleyenler = veriler;
+                adminBekleyenleriCiz();
+            })
+            .catch(() => {
+                adminBekleyenSayaci.textContent = "Onay bekleyenler yüklenemedi.";
+            });
+    }
+
     // Ekle sayfası — Onay Bekleyen Gönderilerim listesi
     const bekleyenListesi = document.getElementById("bekleyenlerim-listesi");
     const bekleyenSayaci = document.getElementById("bekleyen-sayaci");

@@ -379,6 +379,61 @@ textarea:focus-visible {
     cursor: not-allowed;
 }
 
+.btn-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border-color: var(--success-border);
+}
+
+.btn-success:hover {
+    opacity: 0.9;
+}
+
+.admin-pending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-pending-card {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--focus);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-pending-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-pending-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.admin-pending-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.admin-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
 /* Bölüm Başlıkları */
 .page-section h1 {
     margin: 0 0 6px;

@@ -41,12 +41,19 @@ SMDblog/
    py seed.py
    ```
    *(Geliştirici notu: Yerel veritabanındaki güncel onaylı kayıtları başlangıç arşivine aktarmak için `py seed.py --aktar` komutu kullanılır.)*
-4. **Yönetici (Admin) Hesabı Oluşturma:**
-   Güvenlik gereği repoda sabit yönetici şifresi veya `.env` dosyası tutulmaz. Yönetici hesabını kendi yerel ortamınızda oluşturmak için:
+4. **Yönetici (Admin) ve Demo Hesapları:**
+   Hazır demo hesapları `data/site.db` içinde `werkzeug.security` ile hash'lenmiş parolalarla yer almaktadır. Yerel test için hazır giriş bilgileri:
+
+   | Rol | Kullanıcı Adı | Şifre |
+   | :--- | :--- | :--- |
+   | Yönetici (`yonetici`) | `Admin` | `Admin123` |
+   | Normal Kullanıcı (`kullanici`) | `Samed_Çoban` | `Samed123` |
+
+   Yeni bir yönetici hesabı oluşturmak veya şifre güncellemek için:
    ```powershell
    py seed.py --admin-olustur
    ```
-   Komut çalıştırıldığında terminal sizden yönetici kullanıcı adını ve gizli şifresini ister; şifre `werkzeug.security` ile hash'lenerek SQLite `kullanici` tablosuna `yonetici` rolüyle kaydedilir.
+   Komut çalıştırıldığında terminal sizden yönetici kullanıcı adını ve gizli şifresini ister; şifre hash'lenerek SQLite `kullanici` tablosuna `yonetici` rolüyle kaydedilir.
 5. Uygulamayı başlatın:
    ```powershell
    py app.py

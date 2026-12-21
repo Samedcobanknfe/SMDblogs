@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Kare &amp; Sahne{% endblock %}</title>
+    <title>{% block title %}SMDblogs{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script>
         (function () {
@@ -15,7 +15,7 @@
 <body>
     <header class="site-header">
         <div class="container header-inner">
-            <a href="{{ url_for('index') }}" class="brand">Kare &amp; Sahne</a>
+            <a href="{{ url_for('index') }}" class="brand">SMDblogs</a>
             <nav class="main-nav" aria-label="Ana Menü">
                 <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active" aria-current="page"{% endif %}>Ana Sayfa</a>
                 <a href="{{ url_for('icerikler') }}" {% if request.endpoint == 'icerikler' %}class="active" aria-current="page"{% endif %}>İçerikler</a>
@@ -57,7 +57,7 @@
 
     <footer class="site-footer">
         <div class="container">
-            <p>Kare &amp; Sahne — Kişisel Film ve Dizi Yorumları Blogu</p>
+            <p>SMDblogs — Kişisel Film ve Dizi Yorumları Blogu</p>
         </div>
     </footer>
 

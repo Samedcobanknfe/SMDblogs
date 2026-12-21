@@ -1,4 +1,4 @@
-# Kare & Sahne — Film ve Dizi Yorumları Blogu
+# SMDblogs — Film ve Dizi Yorumları Blogu
 
 Kişisel film ve dizi değerlendirmelerini spoiler'sız bir şekilde paylaşan, SQLite veritabanı ve Flask API destekli dinamik web sitesi.
 

@@ -48,6 +48,7 @@ SMDblog/
    | :--- | :--- | :--- |
    | Yönetici (`yonetici`) | `Admin` | `Admin123` |
    | Normal Kullanıcı (`kullanici`) | `Samed_Çoban` | `Samed123` |
+   | Normal Kullanıcı (`kullanici`) | `AIhesabı` | `yapay123` |
 
    Yeni bir yönetici hesabı oluşturmak veya şifre güncellemek için:
    ```powershell

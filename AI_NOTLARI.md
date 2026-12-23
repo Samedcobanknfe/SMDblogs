@@ -161,6 +161,28 @@ Bu dosya, **BPR201 – Final Projesi (SMDblogs)** geliştirme sürecinde yapay z
 
 ---
 
+### Prompt 14 — Onay Bekleyen Gönderiyi Geri Çekip Düzenleme
+* **Tarih:** 2026-12-23
+* **Kullanılan Araç:** Google Antigravity
+* **Amaç:** Kullanıcının onay bekleyen bir gönderisini iptal edip baştan yazmak zorunda kalmadan forma geri çekip düzenleyebilmesini sağlamak.
+* **Promptun Tam Metni:**
+  > onay bekleyen gönderimi tekrardan çekip düzenlemeyi de getir
+* **Alınan Yanıtın Özeti:** `app.py` içine sahip kontrollü `PUT /api/bekleyenlerim/<id>` ucu eklendi (saatlik 10 ekleme kotasından düşmez). `ekle.html` ve `script.js` üzerinde her bekleyen satıra `Düzenle` düğmesi konuldu; tıklandığında mevcut bilgiler üstteki forma geri yüklenip buton `Değişiklikleri Kaydet` ve `Düzenlemeden Vazgeç` olarak değişiyor.
+* **Karar ve Gerekçesi:** **Kabul ettim.** Kullanıcı deneyimini çok iyileştirdi; ayrıca sadece kaydın sahibinin güncelleyebilmesi (`AND ekleyen = ?`) ile yetki güvenliği korundu.
+
+---
+
+### Prompt 15 — Hata Ayıklama: Düzenleme Modunda `hidden` CSS Bug'ı
+* **Tarih:** 2026-12-23
+* **Kullanılan Araç:** Google Antigravity
+* **Amaç:** Düzenleme modundan çıkıldığında `Düzenlemeden Vazgeç` düğmesinin ekranda kalmaya devam etmesi hatasını düzeltmek ve canlı sunucuda doğrulamak.
+* **Promptun Tam Metni:**
+  > düzenleme ekranından içeriklere geri döndüğümde bir düzenleme ekranı gitmedi o bugu düzelt yerel http açıp kontrol et çalıştığından emin ol
+* **Alınan Yanıtın Özeti:** CSS'teki `.btn { display: inline-flex; }` kuralının HTML `hidden` özelliğini ezdiği tespit edildi ve `static/style.css` içine `[hidden] { display: none !important; }` kuralı eklendi. Ardından yerel sunucuda (`http://127.0.0.1:5000`) 7 adımlık canlı tarayıcı testiyle düzeltme doğrulandı.
+* **Karar ve Gerekçesi:** **Kabul ettim.** Bu sayede sadece düzenleme iptal düğmesi değil, `hidden` kullanan tüm mesaj ve düğmelerin tutarlı gizlenmesi sağlandı.
+
+---
+
 ## 2. Kendi Sözlerimle 2 Kod Açıklaması
 
 ### Açıklama 1 — Bir `event listener`'ın Ne Yaptığı

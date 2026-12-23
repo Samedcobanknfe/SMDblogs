@@ -80,6 +80,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 html,
 body {
     margin: 0;
@@ -765,6 +769,18 @@ textarea:focus-visible {
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
+}
+
+.pending-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.82rem;
 }
 
 .status-badge-pending {

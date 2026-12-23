@@ -486,6 +486,97 @@ def api_yapim_dogrula():
     ), 200
 
 
+@app.route("/api/bekleyenlerim/<int:bekleyen_id>", methods=["PUT"])
+def api_bekleyenlerim_guncelle(bekleyen_id):
+    """Kullanıcının kendi onay bekleyen gönderisini güncellemesini sağlar."""
+    kullanici_adi = session.get("kullanici_adi")
+    if not kullanici_adi:
+        return jsonify({"hata": "Bu işlem için giriş yapmalısınız."}), 401
+
+    veri = request.get_json(silent=True) or {}
+    baslik = (veri.get("baslik") or "").strip()
+    aciklama = (veri.get("aciklama") or "").strip()
+    bilgi = (veri.get("bilgi") or "").strip()
+    kapak = (veri.get("kapak") or "").strip()
+
+    if not baslik:
+        return jsonify({"hata": "Başlık alanı boş bırakılamaz."}), 400
+    if not aciklama:
+        return jsonify({"hata": "Açıklama alanı boş bırakılamaz."}), 400
+
+    conn = get_db_connection()
+    try:
+        mevcut = conn.execute(
+            "SELECT id FROM onay_bekleyen WHERE id = ? AND ekleyen = ?",
+            (bekleyen_id, kullanici_adi),
+        ).fetchone()
+        if not mevcut:
+            return jsonify({"hata": "Düzenlenecek bekleyen gönderi bulunamadı."}), 404
+
+        ayni_icerik = conn.execute(
+            "SELECT id FROM icerik WHERE LOWER(TRIM(baslik)) = LOWER(?)",
+            (baslik,),
+        ).fetchone()
+        ayni_bekleyen = conn.execute(
+            "SELECT id FROM onay_bekleyen WHERE LOWER(TRIM(baslik)) = LOWER(?) AND id != ?",
+            (baslik, bekleyen_id),
+        ).fetchone()
+        if ayni_icerik or ayni_bekleyen:
+            return jsonify(
+                {"hata": "Bu başlıkta bir yapım zaten arşivde veya onay kuyruğunda mevcut."}
+            ), 409
+
+        conn.execute(
+            "UPDATE onay_bekleyen SET baslik = ?, aciklama = ?, bilgi = ?, kapak = ? WHERE id = ? AND ekleyen = ?",
+            (baslik, aciklama, bilgi, kapak, bekleyen_id, kullanici_adi),
+        )
+        conn.commit()
+        guncel = conn.execute(
+            "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen, olusturma FROM onay_bekleyen WHERE id = ?",
+            (bekleyen_id,),
+        ).fetchone()
+        yanit = dict(guncel)
+        yanit["durum"] = "onay_bekliyor"
+        return jsonify(yanit), 200
+    finally:
+        conn.close()
+
+
+@app.route("/api/bekleyenlerim/sil", methods=["POST"])
+def api_bekleyenlerim_sil():
+    """Kullanıcının kendi onay bekleyen gönderilerini seçerek iptal etmesini sağlar."""
+    kullanici_adi = session.get("kullanici_adi")
+    if not kullanici_adi:
+        return jsonify({"hata": "Bu işlem için giriş yapmalısınız."}), 401
+
+    veri = request.get_json(silent=True) or {}
+    idler = veri.get("ids")
+    if not isinstance(idler, list) or not idler:
+        return jsonify({"hata": "İptal edilecek en az bir gönderi seçmelisiniz."}), 400
+
+    temiz_idler = []
+    for item in idler:
+        try:
+            temiz_idler.append(int(item))
+        except (TypeError, ValueError):
+            continue
+
+    if not temiz_idler:
+        return jsonify({"hata": "Geçerli gönderi kimliği bulunamadı."}), 400
+
+    yer_tutucular = ",".join("?" for _ in temiz_idler)
+    conn = get_db_connection()
+    try:
+        cur = conn.execute(
+            f"DELETE FROM onay_bekleyen WHERE id IN ({yer_tutucular}) AND ekleyen = ?",
+            temiz_idler + [kullanici_adi],
+        )
+        conn.commit()
+        return jsonify({"silinen": cur.rowcount}), 200
+    finally:
+        conn.close()
+
+
 @app.route("/api/icerikler/sil", methods=["POST"])
 def api_icerikleri_sil():
     """Seçilen içerikleri SQLite veritabanından siler (yalnızca yönetici)."""

@@ -114,7 +114,10 @@
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Yorumu Kaydet</button>
+            <button type="submit" id="kaydet-btn" class="btn btn-primary">Yorumu Kaydet</button>
+            <button type="button" id="duzenleme-iptal-btn" class="btn btn-secondary" hidden>
+                Düzenlemeden Vazgeç
+            </button>
             <a href="{{ url_for('icerikler') }}" class="btn btn-secondary">İçeriklere Dön</a>
         </div>
     </form>
@@ -127,7 +130,7 @@
     >
         <h2 id="bekleyen-baslik">Onay Bekleyen Gönderilerim</h2>
         <p class="section-desc">
-            Bu bölümde yalnızca sizin gönderdiğiniz ve yönetici onayı bekleyen içerikler görünür. Dilerseniz seçerek iptal edebilirsiniz.
+            Bu bölümde yalnızca sizin gönderdiğiniz ve yönetici onayı bekleyen içerikler görünür. Onaylanmadan önce seçerek iptal edebilirsiniz.
         </p>
         <div class="list-toolbar">
             <p id="bekleyen-sayaci" class="result-counter" aria-live="polite">
@@ -140,6 +143,7 @@
         <ul id="bekleyenlerim-listesi" class="manage-list"></ul>
     </section>
 
+    {% if aktif_kullanici.rol == 'yonetici' %}
     <section
         class="manage-section"
         id="kullanici-yonetim-bolumu"
@@ -147,19 +151,9 @@
         data-kullanici="{{ aktif_kullanici.kullanici_adi }}"
         data-rol="{{ aktif_kullanici.rol }}"
     >
-        <h2 id="yonetim-baslik">
-            {% if aktif_kullanici.rol == 'yonetici' %}
-                Kayıtlı İçerikleri Sil (Yönetici)
-            {% else %}
-                Eklediğim Onaylı İçerikleri Sil
-            {% endif %}
-        </h2>
+        <h2 id="yonetim-baslik">Kayıtlı İçerikleri Sil (Yönetici)</h2>
         <p class="section-desc">
-            {% if aktif_kullanici.rol == 'yonetici' %}
-                Yönetici olarak tüm kayıtlı içerikleri arayıp seçerek silebilirsiniz.
-            {% else %}
-                Bu bölümde yalnızca sizin eklediğiniz ve onaylanmış içerikler listelenir; dilediklerinizi seçerek silebilirsiniz.
-            {% endif %}
+            Yönetici olarak tüm kayıtlı içerikleri arayıp seçerek silebilirsiniz.
         </p>
         <div class="form-group manage-search">
             <label for="yonetim-arama">Kayıtlı içeriklerde ara</label>
@@ -181,6 +175,7 @@
         </div>
         <ul id="yonetim-listesi" class="manage-list"></ul>
     </section>
+    {% endif %}
     {% endif %}
 </section>
 {% endblock %}

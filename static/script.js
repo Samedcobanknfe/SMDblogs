@@ -460,10 +460,101 @@ document.addEventListener("DOMContentLoaded", () => {
             });
     }
 
-    // Ekle sayfası — Onay Bekleyen Gönderilerim listesi (salt okunur)
+    // Ekle sayfası — Onay Bekleyen Gönderilerim listesi (düzenlenebilir ve iptal edilebilir)
     const bekleyenListesi = document.getElementById("bekleyenlerim-listesi");
     const bekleyenSayaci = document.getElementById("bekleyen-sayaci");
+    const bekleyenSilBtn = document.getElementById("bekleyen-sil-btn");
+    const kaydetBtn = document.getElementById("kaydet-btn");
+    const duzenlemeIptalBtn = document.getElementById("duzenleme-iptal-btn");
     let bekleyenKayitlar = [];
+    const seciliBekleyenIdler = new Set();
+    let duzenlenenBekleyenId = null;
+
+    const duzenlemeModundanCik = (formuTemizle = false) => {
+        duzenlenenBekleyenId = null;
+        if (kaydetBtn) kaydetBtn.textContent = "Yorumu Kaydet";
+        if (duzenlemeIptalBtn) duzenlemeIptalBtn.hidden = true;
+        if (formuTemizle) {
+            const formEl = document.getElementById("ekle-form");
+            if (formEl) formEl.reset();
+        }
+    };
+
+    const bekleyenFormuDoldur = (icerik) => {
+        const baslikInput = document.getElementById("baslik");
+        const bilgiInput = document.getElementById("bilgi");
+        const sureSezonInput = document.getElementById("sure-sezon");
+        const imdbInput = document.getElementById("imdb-puani");
+        const kisiselInput = document.getElementById("kisisel-puan");
+        const kapakInput = document.getElementById("kapak");
+        const imdbOzetInput = document.getElementById("imdb-ozet");
+        const aciklamaInput = document.getElementById("aciklama");
+
+        if (baslikInput) baslikInput.value = icerik.baslik || "";
+        if (kapakInput) kapakInput.value = icerik.kapak || "";
+
+        // bilgi alanını parçalarına ayır
+        const metaParcalar = [];
+        let sureVal = "";
+        let imdbVal = "";
+        let kisiselVal = "";
+        if (icerik.bilgi) {
+            icerik.bilgi
+                .split(" · ")
+                .map((p) => p.trim())
+                .filter(Boolean)
+                .forEach((parca) => {
+                    if (parca.startsWith("IMDb:")) {
+                        imdbVal = parca.replace("IMDb:", "").trim();
+                    } else if (parca.startsWith("Benim Puanım:")) {
+                        kisiselVal = parca.replace("Benim Puanım:", "").trim();
+                    } else if (/sezon|sa\s*\d+|dk/i.test(parca)) {
+                        sureVal = parca;
+                    } else {
+                        metaParcalar.push(parca);
+                    }
+                });
+        }
+        if (bilgiInput) bilgiInput.value = metaParcalar.join(" · ");
+        if (sureSezonInput) sureSezonInput.value = sureVal;
+        if (imdbInput) imdbInput.value = imdbVal;
+        if (kisiselInput) kisiselInput.value = kisiselVal;
+
+        // aciklama alanını IMDb Tanımı ve Kişisel Yorum olarak ayır
+        const metin = icerik.aciklama || "";
+        if (metin.includes("IMDb Tanımı:") && metin.includes("Benim Yorumum:")) {
+            const parcalar = metin.split("Benim Yorumum:");
+            if (imdbOzetInput) {
+                imdbOzetInput.value = parcalar[0].replace("IMDb Tanımı:", "").trim();
+            }
+            if (aciklamaInput) {
+                aciklamaInput.value = parcalar.slice(1).join("Benim Yorumum:").trim();
+            }
+        } else {
+            if (imdbOzetInput) imdbOzetInput.value = "";
+            if (aciklamaInput) aciklamaInput.value = metin;
+        }
+
+        duzenlenenBekleyenId = icerik.id;
+        if (kaydetBtn) kaydetBtn.textContent = "Değişiklikleri Kaydet";
+        if (duzenlemeIptalBtn) duzenlemeIptalBtn.hidden = false;
+        const formEl = document.getElementById("ekle-form");
+        if (formEl) formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (baslikInput) baslikInput.focus();
+    };
+
+    if (duzenlemeIptalBtn) {
+        duzenlemeIptalBtn.addEventListener("click", () => {
+            duzenlemeModundanCik(true);
+        });
+    }
+
+    const bekleyenSilButonunuGuncelle = () => {
+        if (!bekleyenSilBtn) return;
+        const sayi = seciliBekleyenIdler.size;
+        bekleyenSilBtn.textContent = `Seçilenleri İptal Et (${sayi})`;
+        bekleyenSilBtn.disabled = sayi === 0;
+    };
 
     const bekleyenListesiniCiz = () => {
         if (!bekleyenListesi || !bekleyenSayaci) return;
@@ -475,6 +566,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const satir = document.createElement("div");
             satir.className = "pending-item-row";
+
+            const label = document.createElement("label");
+            label.className = "manage-item-label";
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "card-select-checkbox";
+            cb.checked = seciliBekleyenIdler.has(icerik.id);
+            cb.addEventListener("change", () => {
+                if (cb.checked) {
+                    seciliBekleyenIdler.add(icerik.id);
+                } else {
+                    seciliBekleyenIdler.delete(icerik.id);
+                }
+                bekleyenSilButonunuGuncelle();
+            });
 
             const bilgiWrap = document.createElement("span");
             bilgiWrap.className = "manage-item-info";
@@ -490,12 +597,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 bilgiWrap.appendChild(detaySpan);
             }
 
+            label.appendChild(cb);
+            label.appendChild(bilgiWrap);
+
+            const aksiyonlar = document.createElement("div");
+            aksiyonlar.className = "pending-item-actions";
+
+            const duzenleBtn = document.createElement("button");
+            duzenleBtn.type = "button";
+            duzenleBtn.className = "btn btn-secondary btn-sm";
+            duzenleBtn.textContent = "Düzenle";
+            duzenleBtn.addEventListener("click", () => bekleyenFormuDoldur(icerik));
+
             const durumRozet = document.createElement("span");
             durumRozet.className = "status-badge-pending";
             durumRozet.textContent = "Onay Bekliyor";
 
-            satir.appendChild(bilgiWrap);
-            satir.appendChild(durumRozet);
+            aksiyonlar.appendChild(duzenleBtn);
+            aksiyonlar.appendChild(durumRozet);
+
+            satir.appendChild(label);
+            satir.appendChild(aksiyonlar);
             li.appendChild(satir);
             bekleyenListesi.appendChild(li);
         });
@@ -505,6 +627,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? `${bekleyenKayitlar.length} gönderi onay bekliyor`
                 : "Şu anda onay bekleyen gönderiniz yok.";
     };
+
+    if (bekleyenSilBtn) {
+        bekleyenSilBtn.addEventListener("click", async () => {
+            if (seciliBekleyenIdler.size === 0) return;
+
+            const onay = window.confirm(
+                `Seçili ${seciliBekleyenIdler.size} bekleyen gönderiyi iptal etmek istediğinize emin misiniz?`
+            );
+            if (!onay) return;
+
+            try {
+                const yanit = await fetch("/api/bekleyenlerim/sil", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ids: Array.from(seciliBekleyenIdler) }),
+                });
+                if (!yanit.ok) throw new Error("Silme başarısız.");
+
+                bekleyenKayitlar = bekleyenKayitlar.filter(
+                    (icerik) => !seciliBekleyenIdler.has(icerik.id)
+                );
+                seciliBekleyenIdler.clear();
+                bekleyenSilButonunuGuncelle();
+                bekleyenListesiniCiz();
+            } catch {
+                window.alert("Seçilen bekleyen gönderiler iptal edilirken bir hata oluştu.");
+            }
+        });
+    }
 
     if (bekleyenListesi && bekleyenSayaci) {
         fetch("/api/bekleyenlerim")
@@ -746,8 +897,14 @@ document.addEventListener("DOMContentLoaded", () => {
             };
 
             try {
-                const yanit = await fetch("/api/icerikler", {
-                    method: "POST",
+                const duzenlemeModu = duzenlenenBekleyenId !== null;
+                const hedefUrl = duzenlemeModu
+                    ? `/api/bekleyenlerim/${duzenlenenBekleyenId}`
+                    : "/api/icerikler";
+                const metod = duzenlemeModu ? "PUT" : "POST";
+
+                const yanit = await fetch(hedefUrl, {
+                    method: metod,
                     headers: {
                         "Content-Type": "application/json",
                     },
@@ -757,12 +914,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 const sonuc = await yanit.json();
 
                 if (!yanit.ok) {
-                    mesajGoster(sonuc.hata || "Kayıt eklenemedi.", "error");
+                    mesajGoster(sonuc.hata || "Kayıt kaydedilemedi.", "error");
                     return;
                 }
 
                 ekleForm.reset();
-                if (sonuc.durum === "onay_bekliyor") {
+                if (duzenlemeModu) {
+                    bekleyenKayitlar = bekleyenKayitlar.map((item) =>
+                        item.id === sonuc.id ? sonuc : item
+                    );
+                    bekleyenListesiniCiz();
+                    duzenlemeModundanCik(false);
+                    mesajGoster(
+                        `"${sonuc.baslik}" güncellendi ve tekrar yönetici onayına hazır.`,
+                        "success"
+                    );
+                } else if (sonuc.durum === "onay_bekliyor") {
                     if (bekleyenListesi) {
                         bekleyenKayitlar.unshift(sonuc);
                         bekleyenListesiniCiz();

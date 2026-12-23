@@ -242,7 +242,7 @@ def api_icerik_ekle():
     ]
     ekleme_gecmisi[istemci_ip] = son_bir_saat
 
-    if len(son_bir_saat) >= SAATLIK_EKLEME_LIMITI:
+    if rol != "yonetici" and len(son_bir_saat) >= SAATLIK_EKLEME_LIMITI:
         return jsonify(
             {
                 "hata": "Saatlik sınıra ulaşıldı. Spam koruması nedeniyle saatte en fazla 10 ekleme yapabilirsiniz."
@@ -285,7 +285,6 @@ def api_icerik_ekle():
                 (baslik, aciklama, bilgi, kapak, kullanici_adi),
             )
             conn.commit()
-            ekleme_gecmisi[istemci_ip].append(simdi)
             yeni_kayit = conn.execute(
                 "SELECT id, baslik, aciklama, bilgi, kapak, ekleyen, olusturma FROM icerik WHERE id = ?",
                 (cur.lastrowid,),

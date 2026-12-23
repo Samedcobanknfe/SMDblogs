@@ -64,8 +64,8 @@ SMDblog/
 ## Kullanıcı Rolleri ve Akış
 
 * **Ziyaretçi (Giriş Yapmamış):** Ana Sayfa, İçerikler (arama ve format/tür/IMDb filtreleme) ve Hakkında sayfalarını gezebilir; yeni içerik ekleyemez.
-* **Kayıtlı Kullanıcı (`kullanici`):** Sağ üstteki **Giriş Yap / Kaydol** sayfasından hesap açabilir. Gönderdiği içerikler **`onay_bekleyen`** tablosuna düşer ve onaylanana kadar sadece kendi ekranında **Onay Bekliyor** etiketiyle görünür. Kendi bekleyen veya onaylı kayıtlarını silebilir.
-* **Yönetici (`yonetici`):** Sağ üstte açılan **Yönetici** panelinden (`/yonetici`) tüm onay bekleyen gönderileri onaylayıp ana arşive taşıyabilir, reddedebilir veya arşivdeki tüm kayıtları yönetebilir/silebilir.
+* **Kayıtlı Kullanıcı (`kullanici`):** Sağ üstteki **Giriş Yap / Kaydol** sayfasından hesap açabilir. Gönderdiği içerikler **`onay_bekleyen`** tablosuna düşer ve onaylanana kadar sadece kendi ekranında **Onay Bekliyor** etiketiyle görünür. Silme yetkisi yoktur.
+* **Yönetici (`yonetici`):** Sağ üstte açılan **Yönetici** panelinden (`/yonetici`) tüm onay bekleyen gönderileri onaylayıp ana arşive taşıyabilir, reddedebilir veya arşivdeki tüm kayıtları yönetebilir/silebilir. Yöneticiler için saatlik ekleme sınırı yoktur.
 
 ## Veritabanı Şeması
 
@@ -78,8 +78,7 @@ SMDblog/
 * `GET /api/icerikler` — Onaylı tüm içerikleri JSON olarak döndürür.
 * `POST /api/icerikler` — Giriş yapmış kullanıcıdan yeni içerik alır (boş başlık/açıklamada `400`, girişsiz `401`, saatte 10 sınırında `429`, tekrar başlıkta `409`). Normal kullanıcı gönderileri `onay_bekleyen`, yönetici gönderileri doğrudan `icerik` tablosuna eklenir.
 * `GET /api/bekleyenlerim` — Sadece giriş yapmış kullanıcının kendi onay bekleyen gönderilerini döndürür.
-* `POST /api/bekleyenlerim/sil` — Kullanıcının kendi onay bekleyen gönderilerini iptal etmesini sağlar.
-* `POST /api/icerikler/sil` — Yönetici tüm kayıtları, normal kullanıcı yalnızca kendi eklediği kayıtları silebilir (`403` yetki korumalı).
+* `POST /api/icerikler/sil` — Yalnızca yönetici rolüne açık (`403` yetki korumalı) toplu içerik silme ucu.
 * `GET /api/dogrula?baslik=...&tur=oto|film|dizi` — TVMaze, Wikipedia ve Wikidata açık API'leri üzerinden yapım varlığını, özetini, sezon/süre ve afiş bilgisini getirir.
 * `POST /api/kaydol`, `POST /api/giris`, `POST /api/cikis`, `GET /api/ben` — Hash'li parola ve Flask `session` tabanlı kimlik doğrulama uçları.
 * `GET /api/admin/bekleyenler`, `POST /api/admin/onayla/<id>`, `POST /api/admin/reddet/<id>` — Sadece yönetici rolüne açık (`403` korumalı) onay kuyruğu uçları.

@@ -486,48 +486,13 @@ def api_yapim_dogrula():
     ), 200
 
 
-@app.route("/api/bekleyenlerim/sil", methods=["POST"])
-def api_bekleyenlerim_sil():
-    """Kullanıcının kendi onay bekleyen gönderilerini seçerek iptal etmesini/silmesini sağlar."""
-    kullanici_adi = session.get("kullanici_adi")
-    if not kullanici_adi:
-        return jsonify({"hata": "Bu işlem için giriş yapmalısınız."}), 401
-
-    veri = request.get_json(silent=True) or {}
-    idler = veri.get("ids")
-    if not isinstance(idler, list) or not idler:
-        return jsonify({"hata": "Silinecek en az bir gönderi seçmelisiniz."}), 400
-
-    temiz_idler = []
-    for item in idler:
-        try:
-            temiz_idler.append(int(item))
-        except (TypeError, ValueError):
-            continue
-
-    if not temiz_idler:
-        return jsonify({"hata": "Geçerli gönderi kimliği bulunamadı."}), 400
-
-    yer_tutucular = ",".join("?" for _ in temiz_idler)
-    conn = get_db_connection()
-    try:
-        cur = conn.execute(
-            f"DELETE FROM onay_bekleyen WHERE id IN ({yer_tutucular}) AND ekleyen = ?",
-            temiz_idler + [kullanici_adi],
-        )
-        conn.commit()
-        return jsonify({"silinen": cur.rowcount}), 200
-    finally:
-        conn.close()
-
-
 @app.route("/api/icerikler/sil", methods=["POST"])
 def api_icerikleri_sil():
-    """Seçilen içerikleri siler. Yönetici tüm kayıtları, normal kullanıcı sadece kendi eklediklerini silebilir."""
-    kullanici_adi = session.get("kullanici_adi")
-    rol = session.get("rol")
-    if not kullanici_adi:
-        return jsonify({"hata": "İçerik silmek için giriş yapmalısınız."}), 401
+    """Seçilen içerikleri SQLite veritabanından siler (yalnızca yönetici)."""
+    if session.get("rol") != "yonetici":
+        return jsonify(
+            {"hata": "İçerik silme işlemi yalnızca yönetici tarafından yapılabilir."}
+        ), 403
 
     veri = request.get_json(silent=True) or {}
     idler = veri.get("ids")
@@ -548,21 +513,11 @@ def api_icerikleri_sil():
     yer_tutucular = ",".join("?" for _ in temiz_idler)
     conn = get_db_connection()
     try:
-        if rol == "yonetici":
-            cur = conn.execute(
-                f"DELETE FROM icerik WHERE id IN ({yer_tutucular})",
-                temiz_idler,
-            )
-        else:
-            cur = conn.execute(
-                f"DELETE FROM icerik WHERE id IN ({yer_tutucular}) AND ekleyen = ?",
-                temiz_idler + [kullanici_adi],
-            )
+        cur = conn.execute(
+            f"DELETE FROM icerik WHERE id IN ({yer_tutucular})",
+            temiz_idler,
+        )
         conn.commit()
-        if cur.rowcount == 0 and rol != "yonetici":
-            return jsonify(
-                {"hata": "Sadece kendi eklediğiniz içerikleri silebilirsiniz."}
-            ), 403
         return jsonify({"silinen": cur.rowcount}), 200
     finally:
         conn.close()

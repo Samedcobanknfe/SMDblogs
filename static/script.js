@@ -110,6 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // İçerikler sayfası işlevleri
     if (kartListesi && aramaKutusu && temizleBtn && sonucSayaci && bosSonuc) {
+        const aktifKullaniciAdi = (kartListesi.dataset.kullanici || "").trim();
         const imdbPuaniCikar = (bilgi) => {
             if (!bilgi) return null;
             const eslesme = bilgi.match(/IMDb:\s*([\d.]+)/i);
@@ -150,8 +151,12 @@ document.addEventListener("DOMContentLoaded", () => {
             kartListesi.innerHTML = "";
 
             liste.forEach((icerik) => {
+                const ekleyenAdi = icerik.ekleyen || "Arşiv";
+                const kendiGonderisiMi =
+                    Boolean(aktifKullaniciAdi) && ekleyenAdi === aktifKullaniciAdi;
+
                 const kart = document.createElement("article");
-                kart.className = "card";
+                kart.className = kendiGonderisiMi ? "card card-own" : "card";
 
                 const kapakImg = document.createElement("img");
                 kapakImg.className = "card-poster";
@@ -221,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     const yorumKutu = document.createElement("div");
                     yorumKutu.className = "card-my-review";
                     const yorumBaslik = document.createElement("strong");
-                    yorumBaslik.textContent = "Benim Yorumum: ";
+                    yorumBaslik.textContent = `${ekleyenAdi} Yorumu: `;
                     yorumKutu.appendChild(yorumBaslik);
                     yorumKutu.appendChild(document.createTextNode(yorumMetni));
                     kart.appendChild(yorumKutu);
@@ -233,8 +238,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 const ekleyenEl = document.createElement("p");
-                ekleyenEl.className = "card-author";
-                ekleyenEl.textContent = `Ekleyen: ${icerik.ekleyen || "Arşiv"}`;
+                ekleyenEl.className = kendiGonderisiMi
+                    ? "card-author card-author-own"
+                    : "card-author";
+                ekleyenEl.textContent = kendiGonderisiMi
+                    ? `Ekleyen: ${ekleyenAdi} (Sizin Gönderiniz)`
+                    : `Ekleyen: ${ekleyenAdi}`;
                 kart.appendChild(ekleyenEl);
 
                 kartListesi.appendChild(kart);

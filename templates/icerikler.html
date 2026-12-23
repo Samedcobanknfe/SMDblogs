@@ -63,6 +63,10 @@
         Aramanızla eşleşen bir film veya dizi bulunamadı.
     </div>
 
-    <div id="kart-listesi" class="card-grid"></div>
+    <div
+        id="kart-listesi"
+        class="card-grid"
+        data-kullanici="{{ aktif_kullanici.kullanici_adi if aktif_kullanici else '' }}"
+    ></div>
 </section>
 {% endblock %}

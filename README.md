@@ -6,6 +6,8 @@ Kişisel film ve dizi değerlendirmelerini spoiler'sız bir şekilde paylaşan, 
 
 **GitHub Repository:** https://github.com/Samedcobanknfe/SMDblogs
 
+> **Bağlantılı Proje Notu:** Bu web sitesinin ayrı geliştirilen Python REST API (BPR281) sürümü: https://github.com/Samedcobanknfe/SMDblogsAPI
+
 ## Proje Yapısı
 
 ```text
@@ -83,3 +85,9 @@ SMDblog/
 * `GET /api/dogrula?baslik=...&tur=oto|film|dizi` — TVMaze, Wikipedia ve Wikidata açık API'leri üzerinden yapım varlığını, özetini, sezon/süre ve afiş bilgisini getirir.
 * `POST /api/kaydol`, `POST /api/giris`, `POST /api/cikis`, `GET /api/ben` — Hash'li parola ve Flask `session` tabanlı kimlik doğrulama uçları.
 * `GET /api/admin/bekleyenler`, `POST /api/admin/onayla/<id>`, `POST /api/admin/reddet/<id>` — Sadece yönetici rolüne açık (`403` korumalı) onay kuyruğu uçları.
+
+## Geliştirilebilecek Alanlar
+
+* **Film / Dizi Kıyaslama (Turnuva) Oyunu:** Veritabanındaki film ve dizileri rastgele ikili eşleştirmelerle (*Severance mı, Dark mı?* gibi) ekrana getirip, kullanıcının seçtiği kazananı finale kadar taşıyan eleme usulü bir oyun modu eklenmesi planlanmaktadır.
+* **Kartlara Yorum Yazabilme:** Kayıtlı kullanıcıların onaylanmış film ve dizi kartlarının altına kendi yorumlarını ekleyebilmesi, diğer kullanıcıların değerlendirmelerini okuyabilmesi ve yorumların yönetici tarafından denetlenebilmesi geliştirilebilecek alanlar arasındadır.
+* **Kalıcı Saatlik Ekleme Sınırı:** Normal kullanıcılar için saatte 10 ekleme sınırının sunucu yeniden başlatıldığında sıfırlanmaması amacıyla istek zaman damgalarının SQLite tablosunda saklanması planlanmaktadır.

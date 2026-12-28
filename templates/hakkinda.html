@@ -9,16 +9,55 @@
     <div class="about-card">
         <h2>Konuyu Seçme Gerekçem</h2>
         <p>
-            Günümüzde dijital platformların artmasıyla birlikte izlenecek film ve dizi sayısı hızla çoğaldı. Uzun eleştiri yazıları yerine, bir yapımı izlemeden önce fikir verecek kısa, net ve spoiler içermeyen kişisel notları bir arada tutmak için bu konuyu seçtim.
+            Günümüzde dijital platformların artmasıyla birlikte izlenecek film ve dizi sayısı hızla çoğaldı.
+            Çoğu zaman bir akşam ne izleyeceğime karar vermek, izlemek kadar uzun sürebiliyor. Uzun ve
+            detaylara boğulan eleştiri yazıları yerine, bir yapımı açmadan önce gerçekten fikir verecek
+            kısa, net ve spoiler içermeyen notları tek bir yerde toplamak istedim.
+        </p>
+        <p>
+            SMDblogs bu ihtiyaçtan doğdu. Hem kendi izleme geçmişimi düzenli bir arşive dönüştürmek
+            hem de benim gibi kararsız kalan izleyicilere samimi bir başlangıç noktası sunmak için
+            tasarladım.
         </p>
     </div>
 
     <div class="about-card">
         <h2>Bu Site Ziyaretçiye Nasıl Yardımcı Olur?</h2>
         <ul>
-            <li><strong>Hızlı Karar Verme:</strong> Her kartta yapımın türü, formatı, puanı ve kısa bir değerlendirmesi yer alır.</li>
-            <li><strong>Anlık Başlık Araması:</strong> Ziyaretçiler merak ettikleri bir film veya diziyi başlığa göre saniyeler içinde filtreleyebilir.</li>
-            <li><strong>Kalıcı Arşiv:</strong> Ekle sayfası üzerinden yeni yorumlar SQLite veritabanına kaydedilerek arşiv sürekli genişletilebilir.</li>
+            <li><strong>Hızlı Karar Verme:</strong> Her kartta yapımın kapağı, türü, formatı, süre/sezon bilgisi, IMDb puanı, kişisel puanı ve kısa değerlendirmesi düzenli biçimde yer alır.</li>
+            <li><strong>Anlık Arama ve Filtreleme:</strong> Ziyaretçiler merak ettikleri bir film veya diziyi başlığa göre saniyeler içinde bulabilir; tür, format ve puan aralığıyla listeyi daraltabilir.</li>
+            <li><strong>Kişiselleştirilmiş Görünüm:</strong> Aydınlık ve karanlık tema geçişi sayesinde site gündüz de gece de gözü yormadan gezilebilir.</li>
+            <li><strong>Kalıcı ve Onaylı Arşiv:</strong> Giriş yapan kullanıcılar yeni yorumlar önerebilir; onaylanan kayıtlar SQLite veritabanında kalıcı olarak saklanır ve arşiv sürekli büyür.</li>
+        </ul>
+    </div>
+
+    <div class="about-card">
+        <h2>Puanlama ve İnceleme Yaklaşımım</h2>
+        <p>
+            Bir yapımı değerlendirirken en çok dikkat ettiğim kural spoiler vermemek. Hikayenin sonunu
+            ele vermek yerine temposu, atmosferi, oyunculukları ve kimlere hitap edebileceği gibi
+            izleme kararını etkileyen noktalara odaklanıyorum.
+        </p>
+        <p>
+            Kartlarda hem IMDb puanının hem de kişisel puanın ayrı gösterilmesi bilinçli bir tercih.
+            IMDb genel izleyici ortalamasını yansıtırken, kişisel puan o yapımın bıraktığı samimi etkiyi
+            anlatıyor. Resmi konu özeti ile kullanıcı yorumunu ayırarak aradaki farkın ilk bakışta
+            anlaşılmasını hedefledim.
+        </p>
+    </div>
+
+    <div class="about-card">
+        <h2>Altyapı ve Gelecek Planları</h2>
+        <p>
+            SMDblogs, Python Flask ve SQLite kullanılarak geliştirildi. Kullanıcı şifreleri veritabanında
+            düz metin olarak değil hash'lenmiş biçimde saklanır. Normal kullanıcıların gönderileri önce
+            onay kuyruğuna düşer; böylece arşiv düzeni korunurken herkes kendi gönderisini beklerken
+            düzenleyebilir veya iptal edebilir. Yapım doğrulama özelliği de TVMaze, Wikipedia ve Wikidata
+            üzerinden açık bilgi çekerek veri girişini kolaylaştırır.
+        </p>
+        <ul>
+            <li><strong>Film/Dizi Kıyaslama (Turnuva) Oyunu:</strong> Kullanıcıların arşivdeki iki yapımı karşılaştırıp favorisini seçeceği eğlenceli bir oylama modu eklemek.</li>
+            <li><strong>Kartlara Yorum Yazabilme:</strong> Mevcut film ve dizi kartlarının altına diğer üyelerin kısa görüşlerini ve tartışma notlarını ekleyebileceği bir yorum alanı oluşturmak.</li>
         </ul>
     </div>
 </section>
